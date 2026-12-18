@@ -57,10 +57,32 @@ function background(){
  // subtle floating dust
  for(let i=0;i<16;i++){let xx=(i*83+frame*.18)%W,yy=(i*47+frame*.11)%(ground-30);px(xx,yy,2,2,'#a49a82')}
 }
-const CAN_W=69,CAN_H=136;
+const CAN_W=77,CAN_H=163,CAN_SCALE=1.2;
+function chain(x,y){
+ // Отдельная цепь для каждой верхней банки: звенья доходят до крышки.
+ const cx=x+32*CAN_SCALE, end=y-2;
+ g.save();g.lineWidth=2;g.strokeStyle='#77736c';
+ for(let yy=3,i=0;yy<end;yy+=10,i++){
+  g.beginPath();
+  if(i%2===0)g.ellipse(cx,yy+4,2.1,4.2,0,0,Math.PI*2);
+  else g.ellipse(cx,yy+4,4.2,2.1,0,0,Math.PI*2);
+  g.stroke();
+ }
+ g.fillStyle='#a49b88';g.fillRect(cx-3,y-4,6,3);
+ g.restore();
+}
+function puddle(x,y){
+ // Небольшая ярко-зелёная лужица на крышке нижней банки.
+ const sx=Math.round(x), sy=Math.round(y);
+ px(sx+15,sy+5,28,3,'#477b12');
+ px(sx+11,sy+7,38,3,'#79bd1b');
+ px(sx+16,sy+4,25,3,'#a7e52b');
+ px(sx+21,sy+3,13,2,'#d0ff65');
+ px(sx+9,sy+8,5,2,'#a7e52b');px(sx+48,sy+8,4,2,'#8bd523');
+}
 function can(x,y,upper){
  // Чёрная пиксельная банка Monster с сохранённой эмблемой
- g.save();g.translate(Math.round(x),Math.round(y));g.scale(1.08,1.08);
+ g.save();g.translate(Math.round(x),Math.round(y));g.scale(CAN_SCALE,CAN_SCALE);
  // алюминиевые края и полностью чёрный корпус
  px(12,0,40,5,'#77777b');px(8,5,48,5,'#39393e');
  px(4,10,56,108,'#08090c');px(8,13,5,100,'#18191e');px(13,13,3,100,'#101116');
@@ -79,6 +101,7 @@ function can(x,y,upper){
  px(10,7,44,2,'#929397');px(10,116,44,2,'#393a40');
  if(upper){let t=frame%42;px(30,126,4,5,'#a6f32a');if(t>8)px(30,132+(t-8)*.65,4,5,'#a6f32a');if(t>22)px(39,127+(t-22)*.8,3,4,'#a6f32a');if(t>30)px(22,137,3,3,'#a6f32a')}
  g.restore();
+ if(!upper)puddle(x,y);
 }
 function batDraw(){
  g.save();g.translate(bat.x,bat.y);g.rotate(bat.rot);
@@ -111,10 +134,10 @@ function loop(){
   bat.vy+=.31;bat.y+=bat.vy;bat.rot=Math.max(-.45,Math.min(.8,bat.vy*.075));
   if(frame%108===1){let gap=Math.max(175,Math.min(H*.30,260)),minTop=Math.max(105,H*.15),maxTop=ground-CAN_H-gap-H*.12;let top=minTop+Math.random()*Math.max(0,maxTop-minTop);pipes.push({x:W+20,top,gap,passed:false})}
   for(let p of pipes){p.x-=2.15;if(!p.passed&&p.x+64<bat.x){p.passed=true;score++;$('score').textContent=score}
-   if(bat.x+11>p.x+4&&bat.x-11<p.x+65&&(bat.y-11<p.top||bat.y+11>ground-CAN_H))die()}
+   if(bat.x+11>p.x+4&&bat.x-11<p.x+72&&(bat.y-11<p.top||bat.y+11>ground-CAN_H))die()}
   pipes=pipes.filter(p=>p.x>-100);if(bat.y+12>ground||bat.y<0)die();
  }
- for(let p of pipes){can(p.x,p.top-CAN_H,true);can(p.x,ground-CAN_H,false)}
+ for(let p of pipes){chain(p.x,p.top-CAN_H);can(p.x,p.top-CAN_H,true);can(p.x,ground-CAN_H,false)}
  batDraw();if(state==='ready'){bat.y=H*.46+Math.sin(frame*.07)*4;bat.rot=0}
  requestAnimationFrame(loop);
 }
