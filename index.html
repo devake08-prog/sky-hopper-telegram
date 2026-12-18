@@ -108,7 +108,8 @@ function batDraw(){
  const flap=Math.sin(frame*.48),up=flap>0;
  // tail
  px(-3,11,5,10,'#29252d');px(-5,19,4,4,'#29252d');
- // wings: stepped silhouette with pink membrane
+ // Wings are slightly smaller; scalloped pixel edges make them read more like bat wings.
+ g.save();g.scale(.82,.82);
  if(up){
   // left wing
   px(-10,-5,7,8,'#17151b');px(-17,-15,8,13,'#17151b');px(-24,-27,9,15,'#17151b');px(-32,-39,10,15,'#17151b');px(-40,-48,12,10,'#17151b');px(-35,-28,10,7,'#17151b');px(-27,-14,9,7,'#17151b');
@@ -122,6 +123,15 @@ function batDraw(){
   px(5,-5,8,11,'#17151b');px(12,3,9,12,'#17151b');px(19,12,10,10,'#17151b');px(27,16,11,7,'#17151b');
   px(-12,-3,5,8,'#d98eaa');px(-19,5,6,8,'#d98eaa');px(-26,14,7,6,'#d98eaa');px(6,-3,5,8,'#d98eaa');px(13,5,6,8,'#d98eaa');px(20,14,7,6,'#d98eaa');
  }
+ // Small dark notches along the membrane create the characteristic scalloped bat-wing edge.
+ if(up){
+  px(-34,-18,5,5,'#17151b');px(-25,-8,5,4,'#17151b');
+  px(29,-18,5,5,'#17151b');px(20,-8,5,4,'#17151b');
+ }else{
+  px(-28,11,5,4,'#17151b');px(-18,17,5,4,'#17151b');
+  px(23,11,5,4,'#17151b');px(13,17,5,4,'#17151b');
+ }
+ g.restore();
  // ears, body, face
  px(-10,-12,7,12,'#17151b');px(-8,-10,4,8,'#d98eaa');px(4,-12,7,12,'#17151b');px(6,-10,4,8,'#d98eaa');
  px(-12,-4,24,19,'#292a30');px(-9,-8,18,20,'#4c4b52');px(-7,-1,4,4,'#f0a0bb');px(4,-1,4,4,'#f0a0bb');px(-2,7,5,3,'#e5ddd2');px(4,7,3,3,'#e5ddd2');
@@ -132,7 +142,7 @@ function loop(){
  frame++;background();
  if(state==='play'){
   bat.vy+=.31;bat.y+=bat.vy;bat.rot=Math.max(-.45,Math.min(.8,bat.vy*.075));
-  if(frame%108===1){let gap=Math.max(175,Math.min(H*.30,260)),minTop=Math.max(105,H*.15),maxTop=ground-CAN_H-gap-H*.12;let top=minTop+Math.random()*Math.max(0,maxTop-minTop);pipes.push({x:W+20,top,gap,passed:false})}
+  if(frame%108===1){let gap=Math.max(175,Math.min(H*.30,260)),minTop=Math.max(105,H*.15),hang=[0,0,13,22,28][Math.floor(Math.random()*5)],maxTop=ground-CAN_H-gap-H*.12-28;let top=minTop+Math.random()*Math.max(0,maxTop-minTop)+hang;pipes.push({x:W+20,top,gap,hang,passed:false})}
   for(let p of pipes){p.x-=2.15;if(!p.passed&&p.x+64<bat.x){p.passed=true;score++;$('score').textContent=score}
    if(bat.x+11>p.x+4&&bat.x-11<p.x+72&&(bat.y-11<p.top||bat.y+11>ground-CAN_H))die()}
   pipes=pipes.filter(p=>p.x>-100);if(bat.y+12>ground||bat.y<0)die();
