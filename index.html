@@ -112,28 +112,28 @@ function batDraw(){
  // Рисуем одно крыло и зеркалим его, чтобы форма оставалась симметричной.
  for(const side of [-1,1]){
   g.save();g.translate(side*7,-2);g.scale(side,1);
-  g.rotate(up?-0.22:0.20);
-  // Чёрный внешний силуэт с тремя характерными «пальцами» и зубчатой кромкой.
+  // Крылья сильнее загнуты вниз: внешние концы и зубцы ниже туловища.
+  g.rotate(up?0.12:0.32);
+  // Чёрный силуэт с высокими пиками сверху и длинной нисходящей кромкой.
   g.fillStyle='#17121d';g.beginPath();
   g.moveTo(0,0);
-  g.lineTo(11,-8);g.lineTo(22,-25);g.lineTo(26,-10);
-  g.lineTo(39,-19);g.lineTo(38,-3);
-  g.lineTo(50,2);g.lineTo(44,12);
-  g.lineTo(38,13);g.lineTo(30,7);g.lineTo(23,18);
-  g.lineTo(16,10);g.lineTo(8,14);g.lineTo(2,7);
+  g.lineTo(11,-9);g.lineTo(22,-26);g.lineTo(27,-9);
+  g.lineTo(40,-19);g.lineTo(40,0);
+  g.lineTo(52,12);g.lineTo(49,25);
+  g.lineTo(42,34);g.lineTo(34,24);g.lineTo(27,36);
+  g.lineTo(19,25);g.lineTo(11,31);g.lineTo(3,15);g.lineTo(2,7);
   g.closePath();g.fill();
-  // Бордовая перепонка внутри, повторяющая зигзаги силуэта.
+  // Бордовая перепонка повторяет новый глубокий изгиб крыла.
   g.fillStyle='#8f3454';g.beginPath();
-  g.moveTo(3,1);g.lineTo(12,-3);g.lineTo(22,-18);g.lineTo(24,-6);
-  g.lineTo(37,-15);g.lineTo(35,-2);g.lineTo(45,-6);
-  g.lineTo(41,4);g.lineTo(37,9);g.lineTo(29,3);
-  g.lineTo(23,13);g.lineTo(16,6);g.lineTo(9,10);g.lineTo(4,5);
-  g.closePath();g.fill();
-  // Тонкие прожилки добавляют вид кожистой вампирской перепонки.
+  g.moveTo(3,1);g.lineTo(12,-4);g.lineTo(22,-19);g.lineTo(25,-5);
+  g.lineTo(38,-14);g.lineTo(37,2);g.lineTo(47,13);
+  g.lineTo(45,23);g.lineTo(41,28);g.lineTo(33,18);g.lineTo(27,29);
+  g.lineTo(19,18);g.lineTo(12,24);g.lineTo(5,12);g.closePath();g.fill();
+  // Прожилки подчёркивают кожистую вампирскую перепонку.
   g.strokeStyle='#c66a88';g.lineWidth=1.5;g.lineCap='round';
-  g.beginPath();g.moveTo(5,3);g.lineTo(22,-14);g.lineTo(23,11);
-  g.moveTo(8,4);g.lineTo(37,-9);g.lineTo(39,8);
-  g.moveTo(10,5);g.lineTo(16,8);g.stroke();
+  g.beginPath();g.moveTo(5,3);g.lineTo(22,-15);g.lineTo(27,29);
+  g.moveTo(8,5);g.lineTo(38,-9);g.lineTo(42,28);
+  g.moveTo(10,7);g.lineTo(19,18);g.stroke();
   g.restore();
  }
  // Острые ушки с розово-красной внутренней частью
