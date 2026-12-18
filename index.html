@@ -108,22 +108,33 @@ function batDraw(){
  const flap=Math.sin(frame*.48),up=flap>0;
  // Маленький вампирский хвостик
  px(-2,12,4,8,'#21131f');px(-5,18,4,4,'#21131f');px(-1,20,3,4,'#8e2948');
- // Крылья: тёмная перепонка, бордовая внутренняя часть и характерные фестончатые края.
- if(up){
-  // левое крыло — острые пальцы и волнистая нижняя кромка
-  g.fillStyle='#17121d';g.beginPath();g.moveTo(-7,-3);g.lineTo(-18,-12);g.lineTo(-28,-28);g.lineTo(-30,-15);g.lineTo(-42,-23);g.lineTo(-39,-7);g.lineTo(-49,-9);g.lineTo(-43,7);g.lineTo(-34,13);g.lineTo(-24,10);g.lineTo(-15,8);g.lineTo(-7,7);g.closePath();g.fill();
-  g.fillStyle='#8f3454';g.beginPath();g.moveTo(-9,-1);g.lineTo(-18,-10);g.lineTo(-26,-23);g.lineTo(-27,-11);g.lineTo(-39,-19);g.lineTo(-35,-5);g.lineTo(-45,-5);g.lineTo(-39,6);g.lineTo(-32,10);g.lineTo(-23,7);g.lineTo(-14,6);g.closePath();g.fill();
-  g.fillStyle='#c66a88';g.beginPath();g.moveTo(-13,2);g.lineTo(-24,-14);g.lineTo(-22,-7);g.lineTo(-34,-12);g.lineTo(-29,-1);g.lineTo(-39,0);g.lineTo(-31,5);g.lineTo(-22,4);g.closePath();g.fill();
-  // правое крыло
-  g.fillStyle='#17121d';g.beginPath();g.moveTo(7,-3);g.lineTo(18,-12);g.lineTo(28,-28);g.lineTo(30,-15);g.lineTo(42,-23);g.lineTo(39,-7);g.lineTo(49,-9);g.lineTo(43,7);g.lineTo(34,13);g.lineTo(24,10);g.lineTo(15,8);g.lineTo(7,7);g.closePath();g.fill();
-  g.fillStyle='#8f3454';g.beginPath();g.moveTo(9,-1);g.lineTo(18,-10);g.lineTo(26,-23);g.lineTo(27,-11);g.lineTo(39,-19);g.lineTo(35,-5);g.lineTo(45,-5);g.lineTo(39,6);g.lineTo(32,10);g.lineTo(23,7);g.lineTo(14,6);g.closePath();g.fill();
-  g.fillStyle='#c66a88';g.beginPath();g.moveTo(13,2);g.lineTo(24,-14);g.lineTo(22,-7);g.lineTo(34,-12);g.lineTo(29,-1);g.lineTo(39,0);g.lineTo(31,5);g.lineTo(22,4);g.closePath();g.fill();
- }else{
-  // сложенные вниз крылья с маленькими острыми кончиками
-  g.fillStyle='#17121d';g.beginPath();g.moveTo(-8,-3);g.lineTo(-19,1);g.lineTo(-28,12);g.lineTo(-37,14);g.lineTo(-31,21);g.lineTo(-19,18);g.lineTo(-9,10);g.closePath();g.fill();
-  g.fillStyle='#8f3454';g.beginPath();g.moveTo(-11,0);g.lineTo(-20,5);g.lineTo(-29,15);g.lineTo(-20,14);g.lineTo(-11,8);g.closePath();g.fill();
-  g.fillStyle='#17121d';g.beginPath();g.moveTo(8,-3);g.lineTo(19,1);g.lineTo(28,12);g.lineTo(37,14);g.lineTo(31,21);g.lineTo(19,18);g.lineTo(9,10);g.closePath();g.fill();
-  g.fillStyle='#8f3454';g.beginPath();g.moveTo(11,0);g.lineTo(20,5);g.lineTo(29,15);g.lineTo(20,14);g.lineTo(11,8);g.closePath();g.fill();
+ // Крылья в силуэте летучей мыши: острые верхние пики и глубокие зигзагообразные вырезы.
+ // Рисуем одно крыло и зеркалим его, чтобы форма оставалась симметричной.
+ for(const side of [-1,1]){
+  g.save();g.translate(side*7,-2);g.scale(side,1);
+  g.rotate(up?-0.10:0.34);
+  // Чёрный внешний силуэт с тремя характерными «пальцами» и зубчатой кромкой.
+  g.fillStyle='#17121d';g.beginPath();
+  g.moveTo(0,0);
+  g.lineTo(10,-5);g.lineTo(22,-24);g.lineTo(25,-10);
+  g.lineTo(39,-20);g.lineTo(37,-5);
+  g.lineTo(50,-10);g.lineTo(45,5);
+  g.lineTo(38,13);g.lineTo(30,7);g.lineTo(23,18);
+  g.lineTo(16,10);g.lineTo(8,14);g.lineTo(2,7);
+  g.closePath();g.fill();
+  // Бордовая перепонка внутри, повторяющая зигзаги силуэта.
+  g.fillStyle='#8f3454';g.beginPath();
+  g.moveTo(3,1);g.lineTo(12,-3);g.lineTo(22,-18);g.lineTo(24,-6);
+  g.lineTo(37,-15);g.lineTo(35,-2);g.lineTo(45,-6);
+  g.lineTo(41,4);g.lineTo(37,9);g.lineTo(29,3);
+  g.lineTo(23,13);g.lineTo(16,6);g.lineTo(9,10);g.lineTo(4,5);
+  g.closePath();g.fill();
+  // Тонкие прожилки добавляют вид кожистой вампирской перепонки.
+  g.strokeStyle='#c66a88';g.lineWidth=1.5;g.lineCap='round';
+  g.beginPath();g.moveTo(5,3);g.lineTo(22,-13);g.lineTo(23,11);
+  g.moveTo(8,4);g.lineTo(37,-10);g.lineTo(37,7);
+  g.moveTo(10,5);g.lineTo(16,8);g.stroke();
+  g.restore();
  }
  // Острые ушки с розово-красной внутренней частью
  g.fillStyle='#211923';g.beginPath();g.moveTo(-10,-8);g.lineTo(-13,-24);g.lineTo(-2,-15);g.lineTo(0,-8);g.closePath();g.fill();
