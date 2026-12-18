@@ -112,13 +112,13 @@ function batDraw(){
  // Рисуем одно крыло и зеркалим его, чтобы форма оставалась симметричной.
  for(const side of [-1,1]){
   g.save();g.translate(side*7,-2);g.scale(side,1);
-  g.rotate(up?-0.10:0.34);
+  g.rotate(up?-0.22:0.20);
   // Чёрный внешний силуэт с тремя характерными «пальцами» и зубчатой кромкой.
   g.fillStyle='#17121d';g.beginPath();
   g.moveTo(0,0);
-  g.lineTo(10,-5);g.lineTo(22,-24);g.lineTo(25,-10);
-  g.lineTo(39,-20);g.lineTo(37,-5);
-  g.lineTo(50,-10);g.lineTo(45,5);
+  g.lineTo(11,-8);g.lineTo(22,-25);g.lineTo(26,-10);
+  g.lineTo(39,-19);g.lineTo(38,-3);
+  g.lineTo(50,2);g.lineTo(44,12);
   g.lineTo(38,13);g.lineTo(30,7);g.lineTo(23,18);
   g.lineTo(16,10);g.lineTo(8,14);g.lineTo(2,7);
   g.closePath();g.fill();
@@ -131,8 +131,8 @@ function batDraw(){
   g.closePath();g.fill();
   // Тонкие прожилки добавляют вид кожистой вампирской перепонки.
   g.strokeStyle='#c66a88';g.lineWidth=1.5;g.lineCap='round';
-  g.beginPath();g.moveTo(5,3);g.lineTo(22,-13);g.lineTo(23,11);
-  g.moveTo(8,4);g.lineTo(37,-10);g.lineTo(37,7);
+  g.beginPath();g.moveTo(5,3);g.lineTo(22,-14);g.lineTo(23,11);
+  g.moveTo(8,4);g.lineTo(37,-9);g.lineTo(39,8);
   g.moveTo(10,5);g.lineTo(16,8);g.stroke();
   g.restore();
  }
