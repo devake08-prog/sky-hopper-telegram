@@ -23,7 +23,7 @@ button{font:bold 15px monospace;letter-spacing:2px;background:#a7e52b;color:#111
 const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();tg.setBackgroundColor?.('#08090d');tg.setHeaderColor?.('#08090d')}
 const c=document.querySelector('#game'),g=c.getContext('2d');let W,H,D,ground,frame=0,state='ready',score=0,best=+(localStorage.getItem('skyhopper_best')||0),bat,pipes=[];
 const $=id=>document.getElementById(id);$('best').textContent='BEST '+String(best).padStart(3,'0');
-function resize(){D=Math.min(devicePixelRatio||1,2);W=c.clientWidth;H=c.clientHeight;c.width=W*D;c.height=H*D;g.setTransform(D,0,0,D,0,0);g.imageSmoothingEnabled=false;ground=H-48;if(!bat)reset()}
+function resize(){D=1;W=c.clientWidth;H=c.clientHeight;c.width=W*D;c.height=H*D;g.setTransform(D,0,0,D,0,0);ground=H-48;if(!bat)reset()}
 function reset(){bat={x:W*.28,y:H*.46,vy:0,rot:0};pipes=[];score=0;frame=0;$('score').textContent='0'}
 function begin(){reset();state='play';$('intro').classList.add('hidden');$('dead').classList.add('hidden');$('score').classList.remove('hidden');flap()}
 function flap(){if(state==='ready'){begin();return}if(state==='play')bat.vy=-6.0}
@@ -57,59 +57,27 @@ function background(){
  // subtle floating dust
  for(let i=0;i<16;i++){let xx=(i*83+frame*.18)%W,yy=(i*47+frame*.11)%(ground-30);px(xx,yy,2,2,'#a49a82')}
 }
-function can(x,y,upper,sway=0){
- g.save();g.translate(x,y);
- // The upper cans hang from two short iron chains and sway just a little.
- if(upper){
-  g.translate(32,0);g.rotate(sway);g.translate(-32,0);
-  for(const cx of [15,49]){
-   px(cx-2,-38,5,4,'#27282d');px(cx-1,-34,3,5,'#8e9295');
-   for(let cy=-29;cy<-5;cy+=8){px(cx-1,cy,3,5,'#777b80');px(cx-2,cy+2,5,2,'#b7b9b8');}
-   px(cx-2,-4,5,5,'#55585e');
-  }
- }else{g.translate(0,126);g.scale(1,-1)}
- // Aluminium top and rolled rim
- px(10,0,44,7,'#e5e3dc');px(7,2,50,3,'#f5f2e9');px(5,7,54,8,'#85878b');
- px(1,15,62,99,'#a9aaa7');
- // Brushed metal facets, vertical reflections and dark sidewall
- px(4,18,5,91,'#deddd5');px(10,18,3,91,'#c7c7c1');px(17,18,2,91,'#b8b8b4');
- px(44,18,4,91,'#8d8e90');px(51,18,6,91,'#666970');px(57,21,3,84,'#555960');
- px(6,23,2,78,'#f0eee7');px(12,30,1,65,'#efeee8');
- // Printed fine bands and embossed edges
- px(7,14,50,2,'#666970');px(7,16,50,2,'#d7d6cf');px(7,111,50,2,'#686a70');
- px(10,116,44,3,'#77797e');px(12,121,40,5,'#d1cfc7');px(16,123,32,2,'#f0eee8');
- // Clear Monster-style claw emblem: dark label, three neon-green claw slashes, wordmark.
- px(9,27,48,66,'#202329');px(11,29,44,62,'#111419');
- // subtle label border
- px(11,29,44,2,'#d4d5ce');px(11,89,44,2,'#666b70');
- // Three jagged green claw strokes, deliberately high-contrast and readable at phone size.
- g.fillStyle='#78c900';
- const claw=(pts)=>{g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);g.closePath();g.fill()};
- claw([[17,34],[23,32],[22,45],[26,57],[24,70],[20,78],[21,64],[18,53],[19,43]]);
- claw([[29,31],[35,33],[33,47],[37,59],[35,74],[31,81],[32,65],[29,54],[30,42]]);
- claw([[41,34],[47,32],[45,45],[49,57],[47,70],[43,78],[44,64],[41,53],[42,43]]);
- // Bright inner highlights give the claw logo a crisp metallic/neon finish.
- px(20,37,2,13,'#b5f34b');px(32,36,2,14,'#b5f34b');px(44,37,2,13,'#b5f34b');
- g.fillStyle='#e7e9e3';g.textAlign='center';g.textBaseline='middle';g.font='bold 6px monospace';g.fillText('MONSTER',33,84);
- g.fillStyle='#a7b0a0';g.font='bold 4px monospace';g.fillText('ENERGY',33,91);
- // Small readable-looking product details and microprint
- px(13,20,36,2,'#33353a');px(16,23,30,1,'#e5e3dc');
- px(14,98,36,2,'#77797e');px(17,102,30,2,'#282a30');
- px(19,107,25,1,'#e4e1d9');px(21,110,21,1,'#55575d');
- px(22,16,18,1,'#faf8f0');px(24,18,14,1,'#77797e');
- // Condensation specks
- for(let i=0;i<8;i++){const dx=11+(i*17)%40,dy=30+(i*23)%68;px(dx,dy,1,2,i%2?'#e7e5df':'#8c8f91')}
- if(upper){
-  // Green drops falling from the hanging can
-  let t=frame%48;px(30,127,4,4,'#a6f32a');px(31,130,2,3,'#c5ff54');
-  if(t>9)px(30,133+(t-9)*.45,3,4,'#a6f32a');
-  if(t>25)px(40,127+(t-25)*.55,3,4,'#a6f32a');
- }else{
-  // Tiny neon-green puddles on the upward-facing base of the lower can.
-  px(14,124,9,2,'#6c9d16');px(16,125,7,2,'#a7ed27');px(18,126,3,1,'#d1ff69');
-  px(36,124,13,2,'#6d9d17');px(39,125,8,2,'#a5e92b');px(42,126,4,1,'#d2ff70');
-  px(27,123,5,1,'#8bc51e');px(28,125,3,1,'#c4f94d');
- }
+const CAN_W=69,CAN_H=136;
+function can(x,y,upper){
+ // Чёрная пиксельная банка Monster с сохранённой эмблемой
+ g.save();g.translate(Math.round(x),Math.round(y));g.scale(1.08,1.08);
+ // алюминиевые края и полностью чёрный корпус
+ px(12,0,40,5,'#77777b');px(8,5,48,5,'#39393e');
+ px(4,10,56,108,'#08090c');px(8,13,5,100,'#18191e');px(13,13,3,100,'#101116');
+ px(49,13,5,100,'#050609');px(54,13,5,100,'#020306');
+ px(8,112,48,7,'#17181d');px(12,119,40,5,'#55565b');px(16,124,32,2,'#77787d');
+ // тёмная этикетка и тонкие блики
+ px(16,18,32,3,'#24252a');px(12,24,40,2,'#111217');
+ px(14,29,36,68,'#090a0e');px(17,32,30,2,'#191a20');
+ // фирменная зелёная эмблема-коготь
+ px(21,39,5,34,'#a7e52b');px(27,34,5,43,'#a7e52b');px(34,39,5,34,'#a7e52b');
+ px(19,67,7,10,'#a7e52b');px(27,72,6,10,'#a7e52b');px(35,67,7,10,'#a7e52b');
+ px(20,44,3,16,'#d4ff70');px(28,41,2,21,'#d4ff70');px(35,45,2,15,'#d4ff70');
+ g.fillStyle='#a7e52b';g.font='bold 5px monospace';g.textAlign='center';g.fillText('MONSTER',32,88);
+ g.fillStyle='#d5e9b0';g.font='bold 6px monospace';g.fillText('ULTRA',32,104);
+ // кольца алюминия сверху и снизу
+ px(10,7,44,2,'#929397');px(10,116,44,2,'#393a40');
+ if(upper){let t=frame%42;px(30,126,4,5,'#a6f32a');if(t>8)px(30,132+(t-8)*.65,4,5,'#a6f32a');if(t>22)px(39,127+(t-22)*.8,3,4,'#a6f32a');if(t>30)px(22,137,3,3,'#a6f32a')}
  g.restore();
 }
 function batDraw(){
@@ -117,8 +85,7 @@ function batDraw(){
  const flap=Math.sin(frame*.48),up=flap>0;
  // tail
  px(-3,11,5,10,'#29252d');px(-5,19,4,4,'#29252d');
- // Shorter, softer wings with rounded pixel steps.
- g.save();g.scale(.74,.74);
+ // wings: stepped silhouette with pink membrane
  if(up){
   // left wing
   px(-10,-5,7,8,'#17151b');px(-17,-15,8,13,'#17151b');px(-24,-27,9,15,'#17151b');px(-32,-39,10,15,'#17151b');px(-40,-48,12,10,'#17151b');px(-35,-28,10,7,'#17151b');px(-27,-14,9,7,'#17151b');
@@ -132,10 +99,9 @@ function batDraw(){
   px(5,-5,8,11,'#17151b');px(12,3,9,12,'#17151b');px(19,12,10,10,'#17151b');px(27,16,11,7,'#17151b');
   px(-12,-3,5,8,'#d98eaa');px(-19,5,6,8,'#d98eaa');px(-26,14,7,6,'#d98eaa');px(6,-3,5,8,'#d98eaa');px(13,5,6,8,'#d98eaa');px(20,14,7,6,'#d98eaa');
  }
- g.restore();
- // ears, rounded body and a sweeter face
+ // ears, body, face
  px(-10,-12,7,12,'#17151b');px(-8,-10,4,8,'#d98eaa');px(4,-12,7,12,'#17151b');px(6,-10,4,8,'#d98eaa');
- px(-12,-4,24,20,'#201e26');px(-10,-7,20,21,'#45434c');px(-8,-3,5,6,'#f5b2c8');px(4,-3,5,6,'#f5b2c8');px(-7,-3,2,2,'#fff4e9');px(5,-3,2,2,'#fff4e9');px(-3,7,6,3,'#eee5dc');px(4,7,3,3,'#eee5dc');px(-12,3,3,3,'#d98eaa');px(9,3,3,3,'#d98eaa');px(-3,12,6,3,'#77717a');
+ px(-12,-4,24,19,'#292a30');px(-9,-8,18,20,'#4c4b52');px(-7,-1,4,4,'#f0a0bb');px(4,-1,4,4,'#f0a0bb');px(-2,7,5,3,'#e5ddd2');px(4,7,3,3,'#e5ddd2');
  px(-12,4,4,5,'#17151b');px(8,4,4,5,'#17151b');
  g.restore();
 }
@@ -143,12 +109,12 @@ function loop(){
  frame++;background();
  if(state==='play'){
   bat.vy+=.31;bat.y+=bat.vy;bat.rot=Math.max(-.45,Math.min(.8,bat.vy*.075));
-  if(frame%108===1){const canH=127,minGap=Math.max(165,H*.30),maxTop=Math.max(76,ground-canH-minGap),top=76+Math.random()*Math.max(0,maxTop-76),gap=ground-canH-top;pipes.push({x:W+20,top,gap,passed:false})}
-  for(let p of pipes){p.x-=2.45;if(!p.passed&&p.x+64<bat.x){p.passed=true;score++;$('score').textContent=score}
-   if(bat.x+12>p.x&&bat.x-12<p.x+64&&(bat.y-12<p.top||bat.y+12>p.top+p.gap))die()}
+  if(frame%108===1){let gap=Math.max(175,Math.min(H*.30,260)),minTop=Math.max(105,H*.15),maxTop=ground-CAN_H-gap-H*.12;let top=minTop+Math.random()*Math.max(0,maxTop-minTop);pipes.push({x:W+20,top,gap,passed:false})}
+  for(let p of pipes){p.x-=2.15;if(!p.passed&&p.x+64<bat.x){p.passed=true;score++;$('score').textContent=score}
+   if(bat.x+11>p.x+4&&bat.x-11<p.x+65&&(bat.y-11<p.top||bat.y+11>ground-CAN_H))die()}
   pipes=pipes.filter(p=>p.x>-100);if(bat.y+12>ground||bat.y<0)die();
  }
- for(let p of pipes){const sway=Math.sin(frame*.045+p.x*.018)*.025;can(p.x+Math.sin(frame*.045+p.x*.018)*1.6,p.top-126,true,sway);can(p.x,ground-127,false)}
+ for(let p of pipes){can(p.x,p.top-CAN_H,true);can(p.x,ground-CAN_H,false)}
  batDraw();if(state==='ready'){bat.y=H*.46+Math.sin(frame*.07)*4;bat.rot=0}
  requestAnimationFrame(loop);
 }
