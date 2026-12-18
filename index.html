@@ -142,7 +142,7 @@ function loop(){
  frame++;background();
  if(state==='play'){
   bat.vy+=.31;bat.y+=bat.vy;bat.rot=Math.max(-.45,Math.min(.8,bat.vy*.075));
-  if(frame%108===1){let gap=Math.max(175,Math.min(H*.30,260)),minTop=Math.max(105,H*.15),hang=[0,0,13,22,28][Math.floor(Math.random()*5)],maxTop=ground-CAN_H-gap-H*.12-28;let top=minTop+Math.random()*Math.max(0,maxTop-minTop)+hang;pipes.push({x:W+20,top,gap,hang,passed:false})}
+  if(frame%108===1){let gap=Math.max(175,Math.min(H*.30,260)),minTop=Math.max(105,H*.15),hang=[0,0,24,45,65,85][Math.floor(Math.random()*6)],maxTop=ground-CAN_H-gap-H*.12-28;let top=minTop+Math.random()*Math.max(0,maxTop-minTop)+hang;pipes.push({x:W+20,top,gap,hang,passed:false})}
   for(let p of pipes){p.x-=2.15;if(!p.passed&&p.x+64<bat.x){p.passed=true;score++;$('score').textContent=score}
    if(bat.x+11>p.x+4&&bat.x-11<p.x+72&&(bat.y-11<p.top||bat.y+11>ground-CAN_H))die()}
   pipes=pipes.filter(p=>p.x>-100);if(bat.y+12>ground||bat.y<0)die();
