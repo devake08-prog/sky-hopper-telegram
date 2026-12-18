@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#09090d"><title>SKY HOPPER</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090d;font-family:Georgia,serif;touch-action: none}
+#wrap{height:100dvh;width:100vw;max-width:520px;margin:auto;position:relative;background:#090a10;overflow:hidden}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.hud{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:0;right:0;display:flex;justify-content:space-between;padding:0 16px;color:#d8d0c1;font: bold 12px monospace;letter-spacing:2px;text-shadow:0 2px 5px #000}
+.hud span{background:#09090dcc;border:1px solid #5c5360;padding:9px 11px}
+#score{position:absolute;top:13%;left:0;right:0;text-align:center;color:#eee5d4;font:bold 52px monospace;text-shadow:3px 3px #211923;pointer-events:none}
+.panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:#05050a55}
+.card{width:min(88%,360px);padding:28px 22px;text-align:center;background:linear-gradient(145deg,#17171eF2,#08090df5);border:2px solid #777080;box-shadow:0 0 0 5px #111018,0 15px 50px #000;border-radius:3px;color:#e9e0d1}
+h1{font: bold 29px monospace;letter-spacing:3px;margin:0 0 10px;color:#e5d8c3;text-shadow:2px 2px #6b294d}
+p{font:13px/1.6 monospace;color:#b9b0ae;margin:0 0 20px}
+button{font:bold 16px monospace;letter-spacing:2px;background:#a9e52a;color:#101407;border:0;padding:14px 25px;box-shadow:4px 4px #52700e;border-radius:2px}
+button:active{transform:translate(2px,2px);box-shadow:2px 2px #52700e}
+.small{font:10px monospace;color:#777;margin-top:18px;letter-spacing:1px}.hidden{display:none}
+</style></head>
+<body><div id="wrap">
+<canvas id="game"></canvas>
+<div class="hud"><span>SKY HOPPER</span><span id="best">BEST 000</span></div>
+<div id="score">0</div>
+<div class="panel" id="intro"><div class="card"><div style="font-size:38px;margin-bottom:12px">🦇</div><h1>SKY HOPPER</h1><p>FLY THROUGH THE SILENT CATHEDRAL<br>AVOID THE CANS. BEAT YOUR RECORD.</p><button id="play">НАЧАТЬ ПОЛЁТ</button><div class="small">КАСАЙСЯ ЭКРАНА, ЧТОБЫ ВЗМАХНУТЬ КРЫЛЬЯМИ</div></div></div>
+<div class="panel hidden" id="dead"><div class="card"><div style="font-size:32px">✦</div><h1>GAME OVER</h1><p>СЧЁТ: <b id="final">0</b><br>РЕКОРД: <b id="record">0</b></p><button id="retry">ЕЩЁ РАЗ</button><div class="small">THE NIGHT IS NOT OVER</div></div></div>
+</div>
+<script>
+const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();tg.setBackgroundColor?.('#09090d');tg.setHeaderColor?.('#09090d')}
+const c=document.getElementById('game'),x=c.getContext('2d');let w,h,dpr,ground,frame=0,state='ready',score=0,best=+(localStorage.getItem('sh_best')||0),bat,pipes=[],drops=[];
+const $=id=>document.getElementById(id);$('best').textContent='BEST '+String(best).padStart(3,'0');
+function resize(){dpr=Math.min(devicePixelRatio||1,2);w=c.clientWidth;h=c.clientHeight;c.width=w*dpr;c.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0);ground=h-52;if(!bat)reset()}
+function reset(){bat={x:w*.28,y:h*.46,vy:0,rot:0};pipes=[];drops=[];score=0;frame=0;$('score').textContent='0'}
+function start(){reset();state='play';$('intro').classList.add('hidden');$('dead').classList.add('hidden');$('score').classList.remove('hidden');flap()}
+function flap(){if(state==='ready'){start();return}if(state==='play')bat.vy=-6.1}
+function gameover(){if(state!=='play')return;state='dead';best=Math.max(best,score);localStorage.setItem('sh_best',best);$('best').textContent='BEST '+String(best).padStart(3,'0');$('final').textContent=score;$('record').textContent=best;$('dead').classList.remove('hidden');$('score').classList.add('hidden')}
+$('play').onclick=start;$('retry').onclick=start;
+$('wrap').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(state==='ready')start();else flap()});
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();flap()}});
+function rect(a,b,c,d,col){x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),Math.round(c),Math.round(d))}
+function cathedral(){
+ rect(0,0,w,h,'#090a10');
+ // stone wall and shadowed arch
+ rect(w*.07,0,w*.86,ground,'#17171d');rect(w*.11,0,w*.78,ground,'#24232a');
+ x.fillStyle='#08090e';x.beginPath();x.moveTo(w*.15,ground);x.lineTo(w*.15,h*.31);x.quadraticCurveTo(w*.5,-h*.12,w*.85,h*.31);x.lineTo(w*.85,ground);x.fill();
+ x.strokeStyle='#4b4549';x.lineWidth=7;x.beginPath();x.moveTo(w*.13,ground);x.lineTo(w*.13,h*.31);x.quadraticCurveTo(w*.5,-h*.13,w*.87,h*.31);x.lineTo(w*.87,ground);x.stroke();
+ // stained glass panes
+ let cx=w*.5,cy=h*.34;
+ x.fillStyle='#514b3c';x.beginPath();x.moveTo(cx, h*.08);x.lineTo(w*.78,h*.29);x.lineTo(w*.75,h*.57);x.lineTo(w*.25,h*.57);x.lineTo(w*.22,h*.29);x.closePath();x.fill();
+ x.fillStyle='#817451';x.beginPath();x.moveTo(cx,h*.12);x.lineTo(w*.73,h*.30);x.lineTo(w*.70,h*.52);x.lineTo(w*.30,h*.52);x.lineTo(w*.27,h*.30);x.closePath();x.fill();
+ // dark broken glass silhouette
+ rect(w*.47,h*.16,w*.06,h*.32,'#171923');rect(w*.29,h*.31,w*.42,5,'#292b34');
+ for(let i=0;i<7;i++){let yy=h*(.22+i*.045);rect(w*.29,yy,w*.42,2,'#34333a')}
+ // columns and masonry
+ for(let side of [0,1]){let xx=side?w*.88:w*.05;rect(xx,0,w*.07,ground,'#111218');rect(xx+4,h*.25,w*.045,ground*.7,'#37343a');rect(xx,h*.25,w*.07,7,'#62594f');rect(xx,h*.62,w*.07,7,'#62594f')}
+ for(let yy=h*.62;yy<ground;yy+=31){rect(0,yy,w,2,'#37333a');for(let xx=(yy%2?0:30);xx<w;xx+=65)rect(xx,yy,2,31,'#302d34')}
+ // foreground haze
+ let g=x.createLinearGradient(0,ground-90,0,h);g.addColorStop(0,'#25252a00');g.addColorStop(1,'#55545a99');rect(0,ground-90,w,90,'#24242b');x.fillStyle=g;x.fillRect(0,ground-90,w,90);
+ // floor
+ rect(0,ground,w,h-ground,'#29272b');for(let xx=0;xx<w;xx+=42)rect(xx,ground+12,1,h-ground,'#49444a');rect(0,ground+10,w,2,'#625b58');
+}
+function can(px,py,upper){
+ // pixel art silver energy can
+ x.save();x.translate(px,py);x.scale(1,upper?1:-1);
+ rect(8,0,46,8,'#d4d4ce');rect(4,8,54,12,'#85868a');rect(0,20,62,90,'#b7b8b5');rect(5,110,52,10,'#77787b');rect(9,120,44,6,'#bfc0bc');
+ rect(7,23,5,78,'#e2e2dc');rect(50,22,5,79,'#74757a');rect(14,42,34,42,'#77787a');rect(21,30,7,52,'#17171c');rect(31,30,7,52,'#17171c');rect(40,30,5,52,'#17171c');
+ rect(17,12,29,3,'#ecece7');rect(19,91,25,3,'#55565b');
+ // green pixel droplets only below upper cans
+ if(upper){let t=frame%34;rect(27,126,5,5,'#9bf12a');if(t>10)rect(28,131+(t-10)*.8,4,4,'#9bf12a');if(t>20)rect(39,124+(t-20)*1.1,3,3,'#9bf12a')}
+ x.restore();
+}
+function batDraw(){
+ x.save();x.translate(bat.x,bat.y);x.rotate(bat.rot);let wing=Math.sin(frame*.38);
+ // wings pixelated
+ x.fillStyle='#17151b';x.beginPath();x.moveTo(-4,0);x.lineTo(-28,-25-wing*9);x.lineTo(-23,-5);x.lineTo(-36,4);x.lineTo(-18,9);x.lineTo(-11,18);x.lineTo(0,9);x.fill();
+ x.fillStyle='#d58aa8';x.beginPath();x.moveTo(-5,1);x.lineTo(-25,-20-wing*8);x.lineTo(-21,-5);x.lineTo(-31,4);x.lineTo(-17,7);x.lineTo(-10,14);x.fill();
+ x.fillStyle='#17151b';x.beginPath();x.moveTo(4,0);x.lineTo(28,-25-wing*9);x.lineTo(23,-5);x.lineTo(36,4);x.lineTo(18,9);x.lineTo(11,18);x.lineTo(0,9);x.fill();
+ x.fillStyle='#d58aa8';x.beginPath();x.moveTo(5,1);x.lineTo(25,-20-wing*8);x.lineTo(21,-5);x.lineTo(31,4);x.lineTo(17,7);x.lineTo(10,14);x.fill();
+ x.fillStyle='#45434b';x.fillRect(-11,-9,22,20);x.fillStyle='#f09ab8';x.fillRect(-7,-3,4,4);x.fillRect(4,-3,4,4);x.fillStyle='#ddd';x.fillRect(-4,6,3,3);x.fillRect(3,6,3,3);
+ x.fillStyle='#29252d';x.fillRect(-10,-13,5,6);x.fillRect(5,-13,5,6);x.restore();
+}
+function loop(){
+ frame++;cathedral();
+ if(state==='play'){
+  bat.vy+=.32;bat.y+=bat.vy;bat.rot=Math.max(-.45,Math.min(.8,bat.vy*.08));
+  if(frame%100===1){let gap=h*.25,top=90+Math.random()*(ground-gap-180);pipes.push({x:w+20,top,gap,passed:false})}
+  for(let p of pipes){p.x-=2.5;if(!p.passed&&p.x+62<bat.x){p.passed=true;score++;$('score').textContent=score}
+   let hit=bat.x+13>p.x&&bat.x-13<p.x+62&&(bat.y-13<p.top||bat.y+13>p.top+p.gap);if(hit)gameover()}
+  pipes=pipes.filter(p=>p.x>-90);if(bat.y+13>ground||bat.y<0)gameover();
+ }
+ for(let p of pipes){can(p.x,p.top-126,true);can(p.x,p.top+p.gap,false)}
+ batDraw();
+ if(state==='ready'){bat.y=h*.46+Math.sin(frame*.07)*5;bat.rot=0}
+ requestAnimationFrame(loop);
+}
+addEventListener('resize',resize);resize();loop();
+</script></body></html>
