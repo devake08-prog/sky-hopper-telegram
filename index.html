@@ -78,10 +78,20 @@ function can(x,y,upper,sway=0){
  // Printed fine bands and embossed edges
  px(7,14,50,2,'#666970');px(7,16,50,2,'#d7d6cf');px(7,111,50,2,'#686a70');
  px(10,116,44,3,'#77797e');px(12,121,40,5,'#d1cfc7');px(16,123,32,2,'#f0eee8');
- // Black Monster-style claw mark with crisp green accents
- px(15,27,34,2,'#d9d8d1');px(17,32,8,47,'#17191e');px(26,26,7,62,'#17191e');px(35,32,8,47,'#17191e');
- px(18,43,6,5,'#a9aaa7');px(27,52,5,5,'#b8b8b3');px(36,61,6,5,'#a9aaa7');
- px(17,83,31,2,'#e0ded7');px(19,87,27,2,'#6d7075');
+ // Clear Monster-style claw emblem: dark label, three neon-green claw slashes, wordmark.
+ px(9,27,48,66,'#202329');px(11,29,44,62,'#111419');
+ // subtle label border
+ px(11,29,44,2,'#d4d5ce');px(11,89,44,2,'#666b70');
+ // Three jagged green claw strokes, deliberately high-contrast and readable at phone size.
+ g.fillStyle='#78c900';
+ const claw=(pts)=>{g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);g.closePath();g.fill()};
+ claw([[17,34],[23,32],[22,45],[26,57],[24,70],[20,78],[21,64],[18,53],[19,43]]);
+ claw([[29,31],[35,33],[33,47],[37,59],[35,74],[31,81],[32,65],[29,54],[30,42]]);
+ claw([[41,34],[47,32],[45,45],[49,57],[47,70],[43,78],[44,64],[41,53],[42,43]]);
+ // Bright inner highlights give the claw logo a crisp metallic/neon finish.
+ px(20,37,2,13,'#b5f34b');px(32,36,2,14,'#b5f34b');px(44,37,2,13,'#b5f34b');
+ g.fillStyle='#e7e9e3';g.textAlign='center';g.textBaseline='middle';g.font='bold 6px monospace';g.fillText('MONSTER',33,84);
+ g.fillStyle='#a7b0a0';g.font='bold 4px monospace';g.fillText('ENERGY',33,91);
  // Small readable-looking product details and microprint
  px(13,20,36,2,'#33353a');px(16,23,30,1,'#e5e3dc');
  px(14,98,36,2,'#77797e');px(17,102,30,2,'#282a30');
