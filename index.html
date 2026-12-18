@@ -104,38 +104,47 @@ function can(x,y,upper){
  if(!upper)puddle(x,y);
 }
 function batDraw(){
- g.save();g.translate(bat.x,bat.y);g.rotate(bat.rot);
+ g.save();g.translate(Math.round(bat.x),Math.round(bat.y));g.rotate(bat.rot);
  const flap=Math.sin(frame*.48),up=flap>0;
- // tail
- px(-3,11,5,10,'#29252d');px(-5,19,4,4,'#29252d');
- // Wings are slightly smaller; scalloped pixel edges make them read more like bat wings.
- g.save();g.scale(.82,.82);
+ // Маленький вампирский хвостик
+ px(-2,12,4,8,'#21131f');px(-5,18,4,4,'#21131f');px(-1,20,3,4,'#8e2948');
+ // Крылья: тёмная перепонка, бордовая внутренняя часть и характерные фестончатые края.
  if(up){
-  // left wing
-  px(-10,-5,7,8,'#17151b');px(-17,-15,8,13,'#17151b');px(-24,-27,9,15,'#17151b');px(-32,-39,10,15,'#17151b');px(-40,-48,12,10,'#17151b');px(-35,-28,10,7,'#17151b');px(-27,-14,9,7,'#17151b');
-  px(-11,-4,5,7,'#d98eaa');px(-18,-14,6,11,'#d98eaa');px(-25,-26,7,13,'#d98eaa');px(-33,-38,8,12,'#d98eaa');px(-37,-44,7,5,'#d98eaa');px(-31,-25,6,6,'#b86f91');
-  // right
-  px(3,-5,7,8,'#17151b');px(9,-15,8,13,'#17151b');px(16,-27,9,15,'#17151b');px(24,-39,10,15,'#17151b');px(32,-48,12,10,'#17151b');px(25,-28,10,7,'#17151b');px(17,-14,9,7,'#17151b');
-  px(4,-4,5,7,'#d98eaa');px(11,-14,6,11,'#d98eaa');px(18,-26,7,13,'#d98eaa');px(26,-38,8,12,'#d98eaa');px(33,-44,7,5,'#d98eaa');px(25,-25,6,6,'#b86f91');
+  // левое крыло — острые пальцы и волнистая нижняя кромка
+  g.fillStyle='#17121d';g.beginPath();g.moveTo(-7,-3);g.lineTo(-18,-12);g.lineTo(-28,-28);g.lineTo(-30,-15);g.lineTo(-42,-23);g.lineTo(-39,-7);g.lineTo(-49,-9);g.lineTo(-43,7);g.lineTo(-34,13);g.lineTo(-24,10);g.lineTo(-15,8);g.lineTo(-7,7);g.closePath();g.fill();
+  g.fillStyle='#8f3454';g.beginPath();g.moveTo(-9,-1);g.lineTo(-18,-10);g.lineTo(-26,-23);g.lineTo(-27,-11);g.lineTo(-39,-19);g.lineTo(-35,-5);g.lineTo(-45,-5);g.lineTo(-39,6);g.lineTo(-32,10);g.lineTo(-23,7);g.lineTo(-14,6);g.closePath();g.fill();
+  g.fillStyle='#c66a88';g.beginPath();g.moveTo(-13,2);g.lineTo(-24,-14);g.lineTo(-22,-7);g.lineTo(-34,-12);g.lineTo(-29,-1);g.lineTo(-39,0);g.lineTo(-31,5);g.lineTo(-22,4);g.closePath();g.fill();
+  // правое крыло
+  g.fillStyle='#17121d';g.beginPath();g.moveTo(7,-3);g.lineTo(18,-12);g.lineTo(28,-28);g.lineTo(30,-15);g.lineTo(42,-23);g.lineTo(39,-7);g.lineTo(49,-9);g.lineTo(43,7);g.lineTo(34,13);g.lineTo(24,10);g.lineTo(15,8);g.lineTo(7,7);g.closePath();g.fill();
+  g.fillStyle='#8f3454';g.beginPath();g.moveTo(9,-1);g.lineTo(18,-10);g.lineTo(26,-23);g.lineTo(27,-11);g.lineTo(39,-19);g.lineTo(35,-5);g.lineTo(45,-5);g.lineTo(39,6);g.lineTo(32,10);g.lineTo(23,7);g.lineTo(14,6);g.closePath();g.fill();
+  g.fillStyle='#c66a88';g.beginPath();g.moveTo(13,2);g.lineTo(24,-14);g.lineTo(22,-7);g.lineTo(34,-12);g.lineTo(29,-1);g.lineTo(39,0);g.lineTo(31,5);g.lineTo(22,4);g.closePath();g.fill();
  }else{
-  // wings folded/down
-  px(-13,-5,8,11,'#17151b');px(-20,3,9,12,'#17151b');px(-27,12,10,10,'#17151b');px(-34,16,11,7,'#17151b');
-  px(5,-5,8,11,'#17151b');px(12,3,9,12,'#17151b');px(19,12,10,10,'#17151b');px(27,16,11,7,'#17151b');
-  px(-12,-3,5,8,'#d98eaa');px(-19,5,6,8,'#d98eaa');px(-26,14,7,6,'#d98eaa');px(6,-3,5,8,'#d98eaa');px(13,5,6,8,'#d98eaa');px(20,14,7,6,'#d98eaa');
+  // сложенные вниз крылья с маленькими острыми кончиками
+  g.fillStyle='#17121d';g.beginPath();g.moveTo(-8,-3);g.lineTo(-19,1);g.lineTo(-28,12);g.lineTo(-37,14);g.lineTo(-31,21);g.lineTo(-19,18);g.lineTo(-9,10);g.closePath();g.fill();
+  g.fillStyle='#8f3454';g.beginPath();g.moveTo(-11,0);g.lineTo(-20,5);g.lineTo(-29,15);g.lineTo(-20,14);g.lineTo(-11,8);g.closePath();g.fill();
+  g.fillStyle='#17121d';g.beginPath();g.moveTo(8,-3);g.lineTo(19,1);g.lineTo(28,12);g.lineTo(37,14);g.lineTo(31,21);g.lineTo(19,18);g.lineTo(9,10);g.closePath();g.fill();
+  g.fillStyle='#8f3454';g.beginPath();g.moveTo(11,0);g.lineTo(20,5);g.lineTo(29,15);g.lineTo(20,14);g.lineTo(11,8);g.closePath();g.fill();
  }
- // Small dark notches along the membrane create the characteristic scalloped bat-wing edge.
- if(up){
-  px(-34,-18,5,5,'#17151b');px(-25,-8,5,4,'#17151b');
-  px(29,-18,5,5,'#17151b');px(20,-8,5,4,'#17151b');
- }else{
-  px(-28,11,5,4,'#17151b');px(-18,17,5,4,'#17151b');
-  px(23,11,5,4,'#17151b');px(13,17,5,4,'#17151b');
- }
- g.restore();
- // ears, body, face
- px(-10,-12,7,12,'#17151b');px(-8,-10,4,8,'#d98eaa');px(4,-12,7,12,'#17151b');px(6,-10,4,8,'#d98eaa');
- px(-12,-4,24,19,'#292a30');px(-9,-8,18,20,'#4c4b52');px(-7,-1,4,4,'#f0a0bb');px(4,-1,4,4,'#f0a0bb');px(-2,7,5,3,'#e5ddd2');px(4,7,3,3,'#e5ddd2');
- px(-12,4,4,5,'#17151b');px(8,4,4,5,'#17151b');
+ // Острые ушки с розово-красной внутренней частью
+ g.fillStyle='#211923';g.beginPath();g.moveTo(-10,-8);g.lineTo(-13,-24);g.lineTo(-2,-15);g.lineTo(0,-8);g.closePath();g.fill();
+ g.fillStyle='#c66a88';g.beginPath();g.moveTo(-8,-12);g.lineTo(-10,-20);g.lineTo(-4,-15);g.closePath();g.fill();
+ g.fillStyle='#211923';g.beginPath();g.moveTo(10,-8);g.lineTo(13,-24);g.lineTo(2,-15);g.lineTo(0,-8);g.closePath();g.fill();
+ g.fillStyle='#c66a88';g.beginPath();g.moveTo(8,-12);g.lineTo(10,-20);g.lineTo(4,-15);g.closePath();g.fill();
+ // Плюшевое тёмное тело и большая округлая голова
+ px(-8,5,16,13,'#211923');px(-6,7,12,10,'#38303b');px(-5,12,10,5,'#8f3454');
+ px(-12,-12,24,21,'#211923');px(-10,-10,20,17,'#38303b');px(-8,-8,16,13,'#48404a');
+ // Пушистые щёчки и нахмуренные алые глаза — милые, но сердитые
+ px(-10,0,4,4,'#a94b68');px(6,0,4,4,'#a94b68');
+ px(-8,-5,7,3,'#21131f');px(1,-5,7,3,'#21131f');
+ px(-7,-3,5,5,'#f05a70');px(2,-3,5,5,'#f05a70');
+ px(-6,-2,2,3,'#fff0d9');px(3,-2,2,3,'#fff0d9');
+ // Маленький нос, ухмылка и два вампирских клыка
+ px(-2,3,4,3,'#21131f');px(-5,7,10,2,'#21131f');
+ px(-5,8,3,4,'#fff0dc');px(2,8,3,4,'#fff0dc');
+ // Маленький алый воротник
+ px(-10,12,5,5,'#9b294d');px(-7,14,7,3,'#c34b68');px(5,12,5,5,'#9b294d');
+ // Блик на лбу
+ px(-2,-8,4,2,'#71606e');
  g.restore();
 }
 function loop(){
