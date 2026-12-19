@@ -15,14 +15,61 @@ h1{font:bold 28px monospace;letter-spacing:3px;margin:8px 0 10px;text-shadow:2px
 p{font:12px/1.6 monospace;color:#c2b8b4;margin:0 0 18px}
 button{font:bold 15px monospace;letter-spacing:2px;background:#a7e52b;color:#111707;border:0;padding:14px 22px;box-shadow:4px 4px #52700e}
 .small{font:10px/1.5 monospace;color:#8b858b;margin-top:17px;letter-spacing:1px}.hidden{display:none}
+
+#achievement{
+ position:absolute;left:50%;top:48%;z-index:5;transform:translate(-50%,-50%) scale(.35);
+ display:none;min-width:80%;text-align:center;pointer-events:none;
+ font:bold clamp(25px,8vw,42px)/1 monospace;letter-spacing:1px;
+ color:var(--ach-text,#fff);-webkit-text-stroke:1px #09090d;
+ text-shadow:3px 3px 0 #09090d,0 0 7px var(--ach-glow),0 0 17px var(--ach-glow),0 0 30px var(--ach-glow);
+ image-rendering:pixelated;white-space:nowrap;
+}
+#achievement.show{display:block;animation:achievementPop 1.65s steps(9,end) both}
+#achievement::before,#achievement::after{
+ content:"";position:absolute;z-index:-1;left:50%;bottom:-12px;transform:translateX(-50%);
+ width:75%;height:65px;opacity:.95;
+ background:repeating-linear-gradient(90deg,transparent 0 7px,var(--ach-fire) 7px 13px,transparent 13px 18px);
+ clip-path:polygon(0 100%,5% 55%,12% 75%,18% 18%,25% 63%,32% 5%,39% 60%,47% 0,54% 60%,62% 12%,69% 65%,77% 20%,84% 72%,92% 35%,100% 100%);
+ filter:drop-shadow(0 0 8px var(--ach-glow));
+ animation:pixelFlame .22s steps(2,end) infinite alternate;
+}
+#achievement::after{bottom:-5px;width:62%;height:48px;opacity:.8;transform:translateX(-50%) scaleX(-1);animation-delay:.11s}
+@keyframes achievementPop{
+ 0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}
+ 16%{opacity:1;transform:translate(-50%,-50%) scale(1.13)}
+ 25%{transform:translate(-50%,-50%) scale(1)}
+ 78%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+ 100%{opacity:0;transform:translate(-50%,-58%) scale(.82)}
+}
+@keyframes pixelFlame{from{filter:drop-shadow(0 0 5px var(--ach-glow));clip-path:polygon(0 100%,5% 55%,12% 75%,18% 18%,25% 63%,32% 5%,39% 60%,47% 0,54% 60%,62% 12%,69% 65%,77% 20%,84% 72%,92% 35%,100% 100%)}to{filter:drop-shadow(0 0 13px var(--ach-glow));clip-path:polygon(0 100%,5% 30%,12% 75%,18% 0,25% 63%,32% 25%,39% 60%,47% 15%,54% 60%,62% 0,69% 65%,77% 5%,84% 72%,92% 15%,100% 100%)}}
+
 </style></head><body>
 <canvas id="game"></canvas><div id="hud"><span>SKY HOPPER</span><span id="best">BEST 000</span></div><div id="score">0</div>
+<div id="achievement" aria-live="polite"></div>
 <div class="panel" id="intro"><div class="card"><div style="font-size:12px;color:#9be52c;letter-spacing:3px">✦ THE NIGHT FLIGHT ✦</div><h1>SKY HOPPER</h1><p>ПРОЛЕТИ ЧЕРЕЗ ЗАБРОШЕННЫЙ СОБОР<br>И НЕ ЗАДЕНЬ БАНКИ MONSTER ULTRA</p><button id="play">НАЧАТЬ ПОЛЁТ</button><div class="small">КАСАЙСЯ ЭКРАНА, ЧТОБЫ ВЗМАХНУТЬ КРЫЛЬЯМИ</div></div></div>
 <div class="panel hidden" id="dead"><div class="card"><div style="color:#a7e52b;font-size:20px">✦</div><h1>GAME OVER</h1><p>СЧЁТ: <b id="final">0</b><br>РЕКОРД: <b id="record">0</b></p><button id="retry">ЕЩЁ РАЗ</button><div class="small">THE NIGHT IS NOT OVER</div></div></div>
 <script>
 const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();tg.setBackgroundColor?.('#08090d');tg.setHeaderColor?.('#08090d')}
 const c=document.querySelector('#game'),g=c.getContext('2d');let W,H,D,ground,frame=0,state='ready',score=0,best=+(localStorage.getItem('skyhopper_best')||0),bat,pipes=[];
-const $=id=>document.getElementById(id);$('best').textContent='BEST '+String(best).padStart(3,'0');
+const $=id=>document.getElementById(id);
+const achievementMilestones={
+  10:{text:'(+ rap)',fire:'#ff2929',glow:'#ff1717',textColor:'#fff1ed'},
+  30:{text:'(mega rap)',fire:'#258bff',glow:'#176bff',textColor:'#eaf4ff'},
+  50:{text:'(ultra rap)',fire:'linear-gradient(90deg,#ff4fc8 0%,#ff7acb 45%,#4b8dff 55%,#2874ff 100%)',glow:'#b44cff',textColor:'#fff0ff'},
+  100:{text:'(holy shit)',fire:'#a5ff00',glow:'#8cff00',textColor:'#f4ffd8'}
+};
+let achievementTimer;
+function showAchievement(value){
+ const item=achievementMilestones[value];if(!item)return;
+ const el=$('achievement');el.textContent=item.text;
+ el.style.setProperty('--ach-fire',item.fire);
+ el.style.setProperty('--ach-glow',item.glow);
+ el.style.setProperty('--ach-text',item.textColor);
+ el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
+ clearTimeout(achievementTimer);
+ achievementTimer=setTimeout(()=>el.classList.remove('show'),1700);
+}
+$('best').textContent='BEST '+String(best).padStart(3,'0');
 function resize(){D=1;W=c.clientWidth;H=c.clientHeight;c.width=W*D;c.height=H*D;g.setTransform(D,0,0,D,0,0);ground=H-48;if(!bat)reset()}
 function reset(){bat={x:W*.28,y:H*.46,vy:0,rot:0};pipes=[];score=0;frame=0;$('score').textContent='0'}
 function begin(){reset();state='play';$('intro').classList.add('hidden');$('dead').classList.add('hidden');$('score').classList.remove('hidden');flap()}
@@ -163,7 +210,7 @@ function loop(){
  if(state==='play'){
   bat.vy+=.31;bat.y+=bat.vy;bat.rot=Math.max(-.45,Math.min(.8,bat.vy*.075));
   if(frame%108===1){let gap=Math.max(175,Math.min(H*.30,260)),minTop=Math.max(105,H*.15),hang=[0,0,24,45,65,85][Math.floor(Math.random()*6)],maxTop=ground-CAN_H-gap-H*.12-28;let top=minTop+Math.random()*Math.max(0,maxTop-minTop)+hang;pipes.push({x:W+20,top,gap,hang,passed:false})}
-  for(let p of pipes){p.x-=2.15;if(!p.passed&&p.x+64<bat.x){p.passed=true;score++;$('score').textContent=score}
+  for(let p of pipes){p.x-=2.15;if(!p.passed&&p.x+64<bat.x){p.passed=true;score++;$('score').textContent=score;showAchievement(score)}
    if(bat.x+11>p.x+4&&bat.x-11<p.x+72&&(bat.y-11<p.top||bat.y+11>ground-CAN_H))die()}
   pipes=pipes.filter(p=>p.x>-100);if(bat.y+12>ground||bat.y<0)die();
  }
