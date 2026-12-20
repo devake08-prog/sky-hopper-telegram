@@ -48,7 +48,7 @@ const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();tg.setBackgroundC
 
 const SUPABASE_URL='https://xioddvmqsnrrmkniwgud.supabase.co';
 const SUPABASE_KEY='sb_publishable_ol9IiXJEo1satYTC1XERpw_hpjxgHq1';
-const sbHeaders={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
+const sbHeaders={'apikey':SUPABASE_KEY,'Content-Type':'application/json'};
 function playerIdentity(){
  const u=tg?.initDataUnsafe?.user;
  if(u?.id)return {id:String(u.id),name:(u.username?'@'+u.username:[u.first_name,u.last_name].filter(Boolean).join(' '))||('PLAYER '+u.id)};
