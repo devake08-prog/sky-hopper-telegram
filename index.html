@@ -14,6 +14,16 @@
 h1{font:bold 28px monospace;letter-spacing:3px;margin:8px 0 10px;text-shadow:2px 2px #7d3658}
 p{font:12px/1.6 monospace;color:#c2b8b4;margin:0 0 18px}
 button{font:bold 15px monospace;letter-spacing:2px;background:#a7e52b;color:#111707;border:0;padding:14px 22px;box-shadow:4px 4px #52700e}
+.menu-actions{display:flex;flex-direction:column;align-items:center;gap:12px}
+#musicOpen{background:#24232c;color:#e9e0d1;border:1px solid #827687;box-shadow:3px 3px #09090d}
+#musicPanel{z-index:20;background:#05050af2}
+#musicPanel .card{width:min(94%,420px);padding:20px 16px}
+#musicUrl{width:100%;margin:12px 0;padding:12px;background:#090a10;color:#eee;border:1px solid #716875;font:11px monospace}
+#musicFrame{width:100%;height:166px;border:0;background:#090a10;margin-top:12px}
+.music-note{font:10px/1.5 monospace;color:#aaa;margin:10px 0}
+.music-buttons{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.music-buttons button{padding:11px 14px;font-size:12px}
+#musicClose{background:#292630;color:#eee;box-shadow:3px 3px #09090d}
 .small{font:10px/1.5 monospace;color:#8b858b;margin-top:17px;letter-spacing:1px}.hidden{display:none}
 
 
@@ -26,7 +36,21 @@ button{font:bold 15px monospace;letter-spacing:2px;background:#a7e52b;color:#111
 </style></head><body>
 <canvas id="game"></canvas><div id="hud"><span>SKY HOPPER</span><span id="best">BEST 000</span></div><div id="score">0</div>
 <div id="achievement" aria-live="polite"></div>
-<div class="panel" id="intro"><div class="card"><div style="font-size:12px;color:#9be52c;letter-spacing:3px">✦ THE NIGHT FLIGHT ✦</div><h1>SKY HOPPER</h1><p>ПРОЛЕТИ ЧЕРЕЗ ЗАБРОШЕННЫЙ СОБОР<br>И НЕ ЗАДЕНЬ БАНКИ MONSTER ULTRA</p><button id="play">НАЧАТЬ ПОЛЁТ</button><div class="small">КАСАЙСЯ ЭКРАНА, ЧТОБЫ ВЗМАХНУТЬ КРЫЛЬЯМИ</div></div></div>
+<div class="panel" id="intro"><div class="card"><div style="font-size:12px;color:#9be52c;letter-spacing:3px">✦ THE NIGHT FLIGHT ✦</div><h1>SKY HOPPER</h1><p>ПРОЛЕТИ ЧЕРЕЗ ЗАБРОШЕННЫЙ СОБОР<br>И НЕ ЗАДЕНЬ БАНКИ MONSTER ULTRA</p><div class="menu-actions"><button id="play">НАЧАТЬ ПОЛЁТ</button><button id="musicOpen" type="button">♫ MUSIC</button></div><div class="small">КАСАЙСЯ ЭКРАНА, ЧТОБЫ ВЗМАХНУТЬ КРЫЛЬЯМИ</div></div></div>
+<div class="panel hidden" id="musicPanel">
+ <div class="card">
+  <div style="font-size:12px;color:#a7e52b;letter-spacing:3px">✦ PERSONAL SOUND ✦</div>
+  <h1 style="font-size:23px">MUSIC</h1>
+  <p>ВСТАВЬ ССЫЛКУ ВСТРОЕННОГО ПЛЕЕРА ЯНДЕКС МУЗЫКИ</p>
+  <input id="musicUrl" type="url" inputmode="url" placeholder="https://music.yandex.ru/iframe/..." autocomplete="off">
+  <div class="music-buttons">
+   <button id="musicSave" type="button">СОХРАНИТЬ</button>
+   <button id="musicClose" type="button">ЗАКРЫТЬ</button>
+  </div>
+  <div class="music-note">Открой плейлист в Яндекс Музыке → «Поделиться» → «Встроить» и скопируй адрес iframe. Запуск музыки — кнопкой Play в самом плеере.</div>
+  <iframe id="musicFrame" title="Яндекс Музыка" allow="autoplay; encrypted-media" referrerpolicy="no-referrer" class="hidden"></iframe>
+ </div>
+</div>
 <div class="panel hidden" id="dead"><div class="card"><div style="color:#a7e52b;font-size:20px">✦</div><h1>GAME OVER</h1><p>СЧЁТ: <b id="final">0</b><br>РЕКОРД: <b id="record">0</b></p><button id="retry">ЕЩЁ РАЗ</button><div class="small">THE NIGHT IS NOT OVER</div></div></div>
 <script>
 const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();tg.setBackgroundColor?.('#08090d');tg.setHeaderColor?.('#08090d')}
@@ -58,7 +82,30 @@ function begin(){reset();state='play';$('intro').classList.add('hidden');$('dead
 function flap(){if(state==='ready'){begin();return}if(state==='play')bat.vy=-6.0}
 function die(){if(state!=='play')return;state='dead';best=Math.max(best,score);localStorage.setItem('skyhopper_best',best);$('best').textContent='BEST '+String(best).padStart(3,'0');$('final').textContent=score;$('record').textContent=best;$('dead').classList.remove('hidden');$('score').classList.add('hidden')}
 $('play').onclick=begin;$('retry').onclick=begin;
-document.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(state==='ready')begin();else flap()});
+const MUSIC_KEY='skyhopper_yandex_embed';
+const musicPanel=$('musicPanel'),musicUrl=$('musicUrl'),musicFrame=$('musicFrame');
+function validYandexEmbed(value){
+ try{
+  const u=new URL(value.trim());
+  return (u.protocol==='https:' && (u.hostname==='music.yandex.ru'||u.hostname==='music.yandex.com') && u.pathname.startsWith('/iframe/')) ? u.href : null;
+ }catch{return null}
+}
+function loadMusic(value){
+ const safe=validYandexEmbed(value);
+ if(!safe){musicFrame.removeAttribute('src');musicFrame.classList.add('hidden');return false}
+ musicFrame.src=safe;musicFrame.classList.remove('hidden');return true;
+}
+const savedMusic=localStorage.getItem(MUSIC_KEY)||'';
+if(savedMusic){musicUrl.value=savedMusic;loadMusic(savedMusic)}
+$('musicOpen').onclick=()=>{musicPanel.classList.remove('hidden');};
+$('musicClose').onclick=()=>{musicPanel.classList.add('hidden');};
+$('musicSave').onclick=()=>{
+ const safe=validYandexEmbed(musicUrl.value);
+ if(!safe){alert('Нужна HTTPS-ссылка встроенного плеера music.yandex.ru/iframe/');return}
+ localStorage.setItem(MUSIC_KEY,safe);musicUrl.value=safe;loadMusic(safe);
+};
+musicUrl.addEventListener('keydown',e=>{if(e.key==='Enter')$('musicSave').click()});
+document.addEventListener('pointerdown',e=>{if(e.target.closest('button,input,iframe')||!$('musicPanel').classList.contains('hidden'))return;if(state==='ready')begin();else flap()});
 addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();flap()}});
 function px(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
 function background(){
