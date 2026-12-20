@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#08090d"><title>SKY HOPPER</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090d;touch-action:none}
+#game{width:100vw;height:100dvh;max-width:520px;display:block;margin:auto;image-rendering:pixelated}
+#hud{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:0;right:0;display:flex;justify-content:space-between;padding:0 14px;color:#d6cbb9;font: bold 12px monospace;letter-spacing:2px;pointer-events:none}
+#hud span{background:#09090de0;border:1px solid #716875;padding:9px 11px}
+#score{position:absolute;top:13%;left:0;right:0;text-align:center;color:#eee3d1;font:bold 48px monospace;text-shadow:3px 3px #512b45;pointer-events:none}
+.panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:#05050a66}
+.card{width:min(88%,360px);padding:25px 20px;text-align:center;background:linear-gradient(145deg,#17171eF5,#08090df5);border:2px solid #777080;box-shadow:0 0 0 5px #111018,0 15px 50px #000;color:#e9e0d1}
+h1{font:bold 28px monospace;letter-spacing:3px;margin:8px 0 10px;text-shadow:2px 2px #7d3658}
+p{font:12px/1.6 monospace;color:#c2b8b4;margin:0 0 18px}
+button{font:bold 15px monospace;letter-spacing:2px;background:#a7e52b;color:#111707;border:0;padding:14px 22px;box-shadow:4px 4px #52700e;cursor:pointer}
+#rankOpen,#rankBack{display:block;width:100%;margin:14px auto 0}
+#rankOpen{background:#171b13;color:#a7e52b;border:1px solid #a7e52b;box-shadow:4px 4px #52700e}
+#rankBack{margin-top:18px}
+#rankCard{max-height:82dvh;overflow:auto}
+#rankTable{width:100%;border-collapse:collapse;margin-top:16px;font:11px monospace;color:#e9e0d1}
+#rankTable th{color:#a7e52b;border-bottom:1px solid #777080;padding:9px 4px}
+#rankTable td{padding:10px 4px;border-bottom:1px solid #34313a}
+#rankEmpty{font:11px/1.6 monospace;color:#b9afb4;margin:18px 0 0}
+.small{font:10px/1.5 monospace;color:#8b858b;margin-top:17px;letter-spacing:1px}.hidden{display:none}
+
+
+#achievement{position:absolute;left:50%;top:48%;z-index:5;display:none;min-width:80%;padding:24px 12px;text-align:center;pointer-events:none;transform:translate(-50%,-50%) scale(.35);isolation:isolate;font:bold clamp(25px,8vw,42px)/1 monospace;letter-spacing:1px;color:var(--ach-text,#fff);-webkit-text-stroke:1px #09090d;text-shadow:3px 3px 0 #09090d,0 0 7px var(--ach-glow),0 0 17px var(--ach-glow),0 0 30px var(--ach-glow);white-space:nowrap}
+#achievement.show{display:block;animation:achievementPop 1.85s steps(10,end) both}
+#achievement::before,#achievement::after{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:115%;height:190%;transform:translate(-50%,-48%);background:radial-gradient(ellipse at 50% 80%,var(--ach-core) 0 12%,transparent 42%),linear-gradient(0deg,transparent 0%,var(--ach-fire) 32%,var(--ach-core) 58%,transparent 88%);clip-path:polygon(0 100%,4% 72%,9% 80%,13% 38%,18% 67%,23% 13%,29% 60%,35% 4%,41% 56%,47% 0,53% 55%,60% 8%,66% 63%,72% 18%,78% 68%,84% 31%,91% 76%,96% 48%,100% 100%);filter:drop-shadow(0 0 9px var(--ach-glow)) drop-shadow(0 0 20px var(--ach-glow));animation:flameDance .24s steps(2,end) infinite alternate}
+#achievement::after{width:102%;height:165%;opacity:.78;background:linear-gradient(0deg,transparent 0%,var(--ach-fire2) 35%,var(--ach-core) 62%,transparent 91%);transform:translate(-50%,-48%) scaleX(-1);animation-delay:.12s;animation-duration:.31s}
+@keyframes achievementPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}24%{transform:translate(-50%,-50%) scale(1)}76%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-58%) scale(.84)}}
+@keyframes flameDance{from{clip-path:polygon(0 100%,4% 72%,9% 80%,13% 38%,18% 67%,23% 13%,29% 60%,35% 4%,41% 56%,47% 0,53% 55%,60% 8%,66% 63%,72% 18%,78% 68%,84% 31%,91% 76%,96% 48%,100% 100%);filter:drop-shadow(0 0 7px var(--ach-glow)) drop-shadow(0 0 15px var(--ach-glow))}to{clip-path:polygon(0 100%,4% 54%,9% 76%,13% 12%,18% 61%,23% 0,29% 52%,35% 18%,41% 62%,47% 12%,53% 63%,60% 0,66% 54%,72% 3%,78% 59%,84% 9%,91% 69%,96% 20%,100% 100%);filter:drop-shadow(0 0 12px var(--ach-glow)) drop-shadow(0 0 25px var(--ach-glow))}}
+</style></head><body>
+<canvas id="game"></canvas><div id="hud"><span>SKY HOPPER</span><span id="best">BEST 000</span></div><div id="score">0</div>
+<div id="achievement" aria-live="polite"></div>
+<div class="panel" id="intro"><div class="card"><div style="font-size:12px;color:#9be52c;letter-spacing:3px">✦ THE NIGHT FLIGHT ✦</div><h1>SKY HOPPER</h1><p>ПРОЛЕТИ ЧЕРЕЗ ЗАБРОШЕННЫЙ СОБОР<br>И НЕ ЗАДЕНЬ БАНКИ MONSTER ULTRA</p><button id="play">НАЧАТЬ ПОЛЁТ</button><button id="rankOpen">MONSTER RANK</button><div class="small">КАСАЙСЯ ЭКРАНА, ЧТОБЫ ВЗМАХНУТЬ КРЫЛЬЯМИ</div></div></div>
+<div class="panel hidden" id="rank"><div class="card" id="rankCard">
+<div style="font-size:12px;color:#9be52c;letter-spacing:3px">✦ GLOBAL LEADERBOARD ✦</div>
+<h1>MONSTER RANK</h1>
+<table id="rankTable"><thead><tr><th>#</th><th>PLAYER</th><th>SCORE</th></tr></thead><tbody id="rankRows"></tbody></table>
+<div id="rankEmpty">ГЛОБАЛЬНЫЙ РЕЙТИНГ ПОКА НЕ ПОДКЛЮЧЁН.<br>ПОСЛЕ ПОДКЛЮЧЕНИЯ ОБЩЕЙ БАЗЫ ЗДЕСЬ ПОЯВЯТСЯ ВСЕ ИГРОКИ.</div>
+<button id="rankBack">BACK</button>
+</div></div>
+<div class="panel hidden" id="dead"><div class="card"><div style="color:#a7e52b;font-size:20px">✦</div><h1>GAME OVER</h1><p>СЧЁТ: <b id="final">0</b><br>РЕКОРД: <b id="record">0</b></p><button id="retry">ЕЩЁ РАЗ</button><div class="small">THE NIGHT IS NOT OVER</div></div></div>
+<script>
+const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();tg.setBackgroundColor?.('#08090d');tg.setHeaderColor?.('#08090d')}
+const c=document.querySelector('#game'),g=c.getContext('2d');let W,H,D,ground,frame=0,state='ready',score=0,best=+(localStorage.getItem('skyhopper_best')||0),bat,pipes=[];
+const $=id=>document.getElementById(id);
+const achievementMilestones={
+  10:{text:'(+ rap)',fire:'#ff3b16',fire2:'#ff1717',core:'#fff0a0',glow:'#ff3218',textColor:'#fff7ed'},
+  30:{text:'(mega rap)',fire:'#168cff',fire2:'#174bff',core:'#d9f4ff',glow:'#287dff',textColor:'#f2f8ff'},
+  50:{text:'(ultra rap)',fire:'#ff55c8',fire2:'#428bff',core:'#fff0ff',glow:'#b54cff',textColor:'#fff3ff'},
+  100:{text:'(holy shit)',fire:'#a5ff00',fire2:'#4dff00',core:'#f2ffad',glow:'#8cff00',textColor:'#f7ffdf'}
+};
+let achievementTimer;
+function showAchievement(value){
+ const item=achievementMilestones[value];if(!item)return;
+ const el=$('achievement');el.textContent=item.text;
+ el.style.setProperty('--ach-fire',item.fire);
+ el.style.setProperty('--ach-fire2',item.fire2);
+ el.style.setProperty('--ach-core',item.core);
+ el.style.setProperty('--ach-glow',item.glow);
+ el.style.setProperty('--ach-text',item.textColor);
+ el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
+ clearTimeout(achievementTimer);
+ achievementTimer=setTimeout(()=>el.classList.remove('show'),1700);
+}
+$('best').textContent='BEST '+String(best).padStart(3,'0');
+function resize(){D=1;W=c.clientWidth;H=c.clientHeight;c.width=W*D;c.height=H*D;g.setTransform(D,0,0,D,0,0);ground=H-48;if(!bat)reset()}
+function reset(){bat={x:W*.28,y:H*.46,vy:0,rot:0};pipes=[];score=0;frame=0;$('score').textContent='0'}
+function begin(){reset();state='play';$('intro').classList.add('hidden');$('dead').classList.add('hidden');$('score').classList.remove('hidden');flap()}
+function flap(){if(state==='ready'){begin();return}if(state==='play')bat.vy=-6.0}
+function die(){if(state!=='play')return;state='dead';best=Math.max(best,score);localStorage.setItem('skyhopper_best',best);$('best').textContent='BEST '+String(best).padStart(3,'0');$('final').textContent=score;$('record').textContent=best;$('dead').classList.remove('hidden');$('score').classList.add('hidden')}
+$('play').onclick=begin;$('retry').onclick=begin;
+$('rankOpen').onclick=()=>{$('intro').classList.add('hidden');$('rank').classList.remove('hidden')};
+$('rankBack').onclick=()=>{$('rank').classList.add('hidden');$('intro').classList.remove('hidden')};
+document.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(state==='ready')begin();else flap()});
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();flap()}});
+function px(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function background(){
+ px(0,0,W,H,'#090a10');
+ // deep stone nave
+ px(W*.055,0,W*.89,ground,'#17171d');
+ for(let y=0;y<ground;y+=46){px(0,y,W,2,'#29272e');for(let x=(y%92?18:54);x<W;x+=74)px(x,y,2,46,'#29272e')}
+ // cathedral arch silhouette
+ g.fillStyle='#07080d';g.beginPath();g.moveTo(W*.12,ground);g.lineTo(W*.12,H*.32);g.quadraticCurveTo(W*.5,-H*.14,W*.88,H*.32);g.lineTo(W*.88,ground);g.closePath();g.fill();
+ g.strokeStyle='#49434a';g.lineWidth=9;g.beginPath();g.moveTo(W*.12,ground);g.lineTo(W*.12,H*.32);g.quadraticCurveTo(W*.5,-H*.14,W*.88,H*.32);g.lineTo(W*.88,ground);g.stroke();
+ // stained glass pointed window
+ g.fillStyle='#25242a';g.beginPath();g.moveTo(W*.5,H*.075);g.lineTo(W*.79,H*.29);g.lineTo(W*.75,H*.63);g.lineTo(W*.25,H*.63);g.lineTo(W*.21,H*.29);g.closePath();g.fill();
+ g.fillStyle='#777052';g.beginPath();g.moveTo(W*.5,H*.105);g.lineTo(W*.75,H*.30);g.lineTo(W*.71,H*.59);g.lineTo(W*.29,H*.59);g.lineTo(W*.25,H*.30);g.closePath();g.fill();
+ // coloured glass panels
+ const panes=['#6e7770','#a39468','#59616a','#8a6a63','#b3a47c'];
+ for(let i=0;i<5;i++){let xx=W*(.28+i*.09);px(xx,H*.29,W*.075,H*.29,panes[i]);px(xx+4,H*.30,2,H*.27,'#24242b')}
+ // central dark broken section, mullions and cracks
+ px(W*.47,H*.13,W*.06,H*.46,'#181921');px(W*.25,H*.43,W*.5,5,'#292a31');
+ g.strokeStyle='#272a32';g.lineWidth=3;for(let i=0;i<4;i++){g.beginPath();g.moveTo(W*(.27+i*.13),H*.32);g.lineTo(W*(.32+i*.11),H*.42);g.lineTo(W*(.29+i*.12),H*.49);g.stroke()}
+ // pillars
+ for(let side=0;side<2;side++){let x=side?W*.87:W*.045;px(x,0,W*.08,ground,'#111218');px(x+W*.018,H*.25,W*.045,ground*.65,'#343239');px(x,H*.25,W*.08,8,'#655a50');px(x,H*.62,W*.08,8,'#655a50');px(x,H*.66,W*.08,6,'#211f26')}
+ // foreground floor, mist
+ px(0,ground,W,H-ground,'#29272d');for(let x=0;x<W;x+=44)px(x,ground+9,2,H-ground,'#48434a');for(let y=ground+24;y<H;y+=24)px(0,y,W,1,'#3a363e');
+ let mist=g.createLinearGradient(0,ground-95,0,H);mist.addColorStop(0,'#3b3a4200');mist.addColorStop(1,'#77737a77');g.fillStyle=mist;g.fillRect(0,ground-95,W,H-ground+95);
+ // subtle floating dust
+ for(let i=0;i<16;i++){let xx=(i*83+frame*.18)%W,yy=(i*47+frame*.11)%(ground-30);px(xx,yy,2,2,'#a49a82')}
+}
+const CAN_W=77,CAN_H=163,CAN_SCALE=1.2;
+function chain(x,y){
+ // Отдельная цепь для каждой верхней банки: звенья доходят до крышки.
+ const cx=x+32*CAN_SCALE, end=y-2;
+ g.save();g.lineWidth=2;g.strokeStyle='#77736c';
+ for(let yy=3,i=0;yy<end;yy+=10,i++){
+  g.beginPath();
+  if(i%2===0)g.ellipse(cx,yy+4,2.1,4.2,0,0,Math.PI*2);
+  else g.ellipse(cx,yy+4,4.2,2.1,0,0,Math.PI*2);
+  g.stroke();
+ }
+ g.fillStyle='#a49b88';g.fillRect(cx-3,y-4,6,3);
+ g.restore();
+}
+function puddle(x,y){
+ // Небольшая ярко-зелёная лужица на крышке нижней банки.
+ const sx=Math.round(x), sy=Math.round(y);
+ px(sx+15,sy+5,28,3,'#477b12');
+ px(sx+11,sy+7,38,3,'#79bd1b');
+ px(sx+16,sy+4,25,3,'#a7e52b');
+ px(sx+21,sy+3,13,2,'#d0ff65');
+ px(sx+9,sy+8,5,2,'#a7e52b');px(sx+48,sy+8,4,2,'#8bd523');
+}
+function canColumn(x,canY){
+ const top=canY+CAN_H,h=Math.max(0,ground-top);if(h<8)return;
+ const left=Math.round(x+8),width=58;
+ px(left-5,top,width+10,5,'#777078');px(left-2,top+5,width+4,Math.max(0,h-10),'#302d35');
+ px(left+4,top+7,width-8,Math.max(0,h-14),'#45404a');
+ for(let yy=top+17;yy<ground-8;yy+=27){px(left-1,yy,width+2,3,'#211f27');px(left+7,yy+4,3,14,'#5b535d');px(left+width-10,yy+4,3,14,'#24212a')}
+ px(left-7,ground-8,width+14,8,'#777078');px(left-3,ground-12,width+6,4,'#aaa0a0');
+}
+function can(x,y,upper){
+ // Чёрная пиксельная банка Monster с сохранённой эмблемой
+ g.save();g.translate(Math.round(x),Math.round(y));g.scale(CAN_SCALE,CAN_SCALE);
+ // алюминиевые края и полностью чёрный корпус
+ px(12,0,40,5,'#77777b');px(8,5,48,5,'#39393e');
+ px(4,10,56,108,'#08090c');px(8,13,5,100,'#18191e');px(13,13,3,100,'#101116');
+ px(49,13,5,100,'#050609');px(54,13,5,100,'#020306');
+ px(8,112,48,7,'#17181d');px(12,119,40,5,'#55565b');px(16,124,32,2,'#77787d');
+ // тёмная этикетка и тонкие блики
+ px(16,18,32,3,'#24252a');px(12,24,40,2,'#111217');
+ px(14,29,36,68,'#090a0e');px(17,32,30,2,'#191a20');
+ // фирменная зелёная эмблема-коготь
+ px(21,39,5,34,'#a7e52b');px(27,34,5,43,'#a7e52b');px(34,39,5,34,'#a7e52b');
+ px(19,67,7,10,'#a7e52b');px(27,72,6,10,'#a7e52b');px(35,67,7,10,'#a7e52b');
+ px(20,44,3,16,'#d4ff70');px(28,41,2,21,'#d4ff70');px(35,45,2,15,'#d4ff70');
+ g.fillStyle='#a7e52b';g.font='bold 5px monospace';g.textAlign='center';g.fillText('MONSTER',32,88);
+ g.fillStyle='#d5e9b0';g.font='bold 6px monospace';g.fillText('ULTRA',32,104);
+ // кольца алюминия сверху и снизу
+ px(10,7,44,2,'#929397');px(10,116,44,2,'#393a40');
+ if(upper){let t=frame%42;px(30,126,4,5,'#a6f32a');if(t>8)px(30,132+(t-8)*.65,4,5,'#a6f32a');if(t>22)px(39,127+(t-22)*.8,3,4,'#a6f32a');if(t>30)px(22,137,3,3,'#a6f32a')}
+ g.restore();
+ if(!upper)puddle(x,y);
+}
+function batDraw(){
+ g.save();g.translate(Math.round(bat.x),Math.round(bat.y));g.rotate(bat.rot);
+ const flap=Math.sin(frame*.48),up=flap>0;
+ // Маленький вампирский хвостик
+ px(-2,12,4,8,'#21131f');px(-5,18,4,4,'#21131f');px(-1,20,3,4,'#8e2948');
+ // Крылья в силуэте летучей мыши: острые верхние пики и глубокие зигзагообразные вырезы.
+ // Рисуем одно крыло и зеркалим его, чтобы форма оставалась симметричной.
+ for(const side of [-1,1]){
+  g.save();g.translate(side*7,-2);g.scale(side,1);
+  // Крылья сильнее загнуты вниз: внешние концы и зубцы ниже туловища.
+  g.rotate(up?0.12:0.32);
+  // Чёрный силуэт с высокими пиками сверху и длинной нисходящей кромкой.
+  g.fillStyle='#17121d';g.beginPath();
+  g.moveTo(0,0);
+  g.lineTo(11,-9);g.lineTo(22,-26);g.lineTo(27,-9);
+  g.lineTo(40,-19);g.lineTo(40,0);
+  g.lineTo(52,12);g.lineTo(49,25);
+  g.lineTo(42,34);g.lineTo(34,24);g.lineTo(27,36);
+  g.lineTo(19,25);g.lineTo(11,31);g.lineTo(3,15);g.lineTo(2,7);
+  g.closePath();g.fill();
+  // Бордовая перепонка повторяет новый глубокий изгиб крыла.
+  g.fillStyle='#8f3454';g.beginPath();
+  g.moveTo(3,1);g.lineTo(12,-4);g.lineTo(22,-19);g.lineTo(25,-5);
+  g.lineTo(38,-14);g.lineTo(37,2);g.lineTo(47,13);
+  g.lineTo(45,23);g.lineTo(41,28);g.lineTo(33,18);g.lineTo(27,29);
+  g.lineTo(19,18);g.lineTo(12,24);g.lineTo(5,12);g.closePath();g.fill();
+  // Прожилки подчёркивают кожистую вампирскую перепонку.
+  g.strokeStyle='#c66a88';g.lineWidth=1.5;g.lineCap='round';
+  g.beginPath();g.moveTo(5,3);g.lineTo(22,-15);g.lineTo(27,29);
+  g.moveTo(8,5);g.lineTo(38,-9);g.lineTo(42,28);
+  g.moveTo(10,7);g.lineTo(19,18);g.stroke();
+  g.restore();
+ }
+ // Острые ушки с розово-красной внутренней частью
+ g.fillStyle='#211923';g.beginPath();g.moveTo(-10,-8);g.lineTo(-13,-24);g.lineTo(-2,-15);g.lineTo(0,-8);g.closePath();g.fill();
+ g.fillStyle='#c66a88';g.beginPath();g.moveTo(-8,-12);g.lineTo(-10,-20);g.lineTo(-4,-15);g.closePath();g.fill();
+ g.fillStyle='#211923';g.beginPath();g.moveTo(10,-8);g.lineTo(13,-24);g.lineTo(2,-15);g.lineTo(0,-8);g.closePath();g.fill();
+ g.fillStyle='#c66a88';g.beginPath();g.moveTo(8,-12);g.lineTo(10,-20);g.lineTo(4,-15);g.closePath();g.fill();
+ // Плюшевое тёмное тело и большая округлая голова
+ px(-8,5,16,13,'#211923');px(-6,7,12,10,'#38303b');px(-5,12,10,5,'#8f3454');
+ px(-12,-12,24,21,'#211923');px(-10,-10,20,17,'#38303b');px(-8,-8,16,13,'#48404a');
+ // Пушистые щёчки и нахмуренные алые глаза — милые, но сердитые
+ px(-10,0,4,4,'#a94b68');px(6,0,4,4,'#a94b68');
+ px(-8,-5,7,3,'#21131f');px(1,-5,7,3,'#21131f');
+ px(-7,-3,5,5,'#f05a70');px(2,-3,5,5,'#f05a70');
+ px(-6,-2,2,3,'#fff0d9');px(3,-2,2,3,'#fff0d9');
+ // Маленький нос, ухмылка и два вампирских клыка
+ px(-2,3,4,3,'#21131f');px(-5,7,10,2,'#21131f');
+ px(-5,8,3,4,'#fff0dc');px(2,8,3,4,'#fff0dc');
+ // Маленький алый воротник
+ px(-10,12,5,5,'#9b294d');px(-7,14,7,3,'#c34b68');px(5,12,5,5,'#9b294d');
+ // Блик на лбу
+ px(-2,-8,4,2,'#71606e');
+ g.restore();
+}
+function loop(){
+ frame++;background();
+ if(state==='play'){
+  bat.vy+=.31;bat.y+=bat.vy;bat.rot=Math.max(-.45,Math.min(.8,bat.vy*.075));
+  if(frame%108===1){let gap=Math.max(175,Math.min(H*.30,260)),minTop=Math.max(105,H*.15),hang=[0,0,24,45,65,85][Math.floor(Math.random()*6)],baseLift=[0,0,0,0,38,65,90,112][Math.floor(Math.random()*8)],maxTop=ground-CAN_H-baseLift-gap-H*.12-28;let top=minTop+Math.random()*Math.max(0,maxTop-minTop)+hang;pipes.push({x:W+20,top,gap,hang,baseLift,passed:false})}
+  for(let p of pipes){let gameSpeed=2.15+Math.min(score,110)*0.017;p.x-=gameSpeed;if(!p.passed&&p.x+64<bat.x){p.passed=true;score++;$('score').textContent=score;showAchievement(score)}
+   let lowerTop=ground-CAN_H-(p.baseLift||0);if(bat.x+11>p.x+4&&bat.x-11<p.x+72&&(bat.y-11<p.top||bat.y+11>lowerTop))die()}
+  pipes=pipes.filter(p=>p.x>-100);if(bat.y+12>ground||bat.y<0)die();
+ }
+ for(let p of pipes){chain(p.x,p.top-CAN_H);can(p.x,p.top-CAN_H,true);let lowerY=ground-CAN_H-(p.baseLift||0);if((p.baseLift||0)>0)canColumn(p.x,lowerY);can(p.x,lowerY,false)}
+ batDraw();if(state==='ready'){bat.y=H*.46+Math.sin(frame*.07)*4;bat.rot=0}
+ requestAnimationFrame(loop);
+}
+addEventListener('resize',resize);resize();loop();
+</script></body></html>
