@@ -1,229 +1,64 @@
 <!doctype html>
-<html lang="ru"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#08090d"><title>SKY HOPPER</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#090b10">
+<title>CASTLEFALL — The Forsaken Keep</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090d;touch-action:none}
-#game{width:100vw;height:100dvh;max-width:520px;display:block;margin:auto;image-rendering:pixelated}
-#hud{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:0;right:0;display:flex;justify-content:space-between;padding:0 14px;color:#d6cbb9;font: bold 12px monospace;letter-spacing:2px;pointer-events:none}
-#hud span{background:#09090de0;border:1px solid #716875;padding:9px 11px}
-#score{position:absolute;top:13%;left:0;right:0;text-align:center;color:#eee3d1;font:bold 48px monospace;text-shadow:3px 3px #512b45;pointer-events:none}
-.panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:#05050a66}
-.card{width:min(88%,360px);padding:25px 20px;text-align:center;background:linear-gradient(145deg,#17171eF5,#08090df5);border:2px solid #777080;box-shadow:0 0 0 5px #111018,0 15px 50px #000;color:#e9e0d1}
-h1{font:bold 28px monospace;letter-spacing:3px;margin:8px 0 10px;text-shadow:2px 2px #7d3658}
-p{font:12px/1.6 monospace;color:#c2b8b4;margin:0 0 18px}
-button{font:bold 15px monospace;letter-spacing:2px;background:#a7e52b;color:#111707;border:0;padding:14px 22px;box-shadow:4px 4px #52700e;cursor:pointer}
-#rankOpen,#rankBack{display:block;width:100%;margin:14px auto 0}
-#rankOpen{background:#171b13;color:#a7e52b;border:1px solid #a7e52b;box-shadow:4px 4px #52700e}
-#rankBack{margin-top:18px}
-#rankCard{max-height:82dvh;overflow:auto}
-#rankTable{width:100%;border-collapse:collapse;margin-top:16px;font:11px monospace;color:#e9e0d1}
-#rankTable th{color:#a7e52b;border-bottom:1px solid #777080;padding:9px 4px}
-#rankTable td{padding:10px 4px;border-bottom:1px solid #34313a}
-#rankEmpty{font:11px/1.6 monospace;color:#b9afb4;margin:18px 0 0}
-.small{font:10px/1.5 monospace;color:#8b858b;margin-top:17px;letter-spacing:1px}.hidden{display:none}
-
-
-#achievement{position:absolute;left:50%;top:48%;z-index:5;display:none;min-width:80%;padding:24px 12px;text-align:center;pointer-events:none;transform:translate(-50%,-50%) scale(.35);isolation:isolate;font:bold clamp(25px,8vw,42px)/1 monospace;letter-spacing:1px;color:var(--ach-text,#fff);-webkit-text-stroke:1px #09090d;text-shadow:3px 3px 0 #09090d,0 0 7px var(--ach-glow),0 0 17px var(--ach-glow),0 0 30px var(--ach-glow);white-space:nowrap}
-#achievement.show{display:block;animation:achievementPop 1.85s steps(10,end) both}
-#achievement::before,#achievement::after{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:115%;height:190%;transform:translate(-50%,-48%);background:radial-gradient(ellipse at 50% 80%,var(--ach-core) 0 12%,transparent 42%),linear-gradient(0deg,transparent 0%,var(--ach-fire) 32%,var(--ach-core) 58%,transparent 88%);clip-path:polygon(0 100%,4% 72%,9% 80%,13% 38%,18% 67%,23% 13%,29% 60%,35% 4%,41% 56%,47% 0,53% 55%,60% 8%,66% 63%,72% 18%,78% 68%,84% 31%,91% 76%,96% 48%,100% 100%);filter:drop-shadow(0 0 9px var(--ach-glow)) drop-shadow(0 0 20px var(--ach-glow));animation:flameDance .24s steps(2,end) infinite alternate}
-#achievement::after{width:102%;height:165%;opacity:.78;background:linear-gradient(0deg,transparent 0%,var(--ach-fire2) 35%,var(--ach-core) 62%,transparent 91%);transform:translate(-50%,-48%) scaleX(-1);animation-delay:.12s;animation-duration:.31s}
-@keyframes achievementPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}24%{transform:translate(-50%,-50%) scale(1)}76%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-58%) scale(.84)}}
-@keyframes flameDance{from{clip-path:polygon(0 100%,4% 72%,9% 80%,13% 38%,18% 67%,23% 13%,29% 60%,35% 4%,41% 56%,47% 0,53% 55%,60% 8%,66% 63%,72% 18%,78% 68%,84% 31%,91% 76%,96% 48%,100% 100%);filter:drop-shadow(0 0 7px var(--ach-glow)) drop-shadow(0 0 15px var(--ach-glow))}to{clip-path:polygon(0 100%,4% 54%,9% 76%,13% 12%,18% 61%,23% 0,29% 52%,35% 18%,41% 62%,47% 12%,53% 63%,60% 0,66% 54%,72% 3%,78% 59%,84% 9%,91% 69%,96% 20%,100% 100%);filter:drop-shadow(0 0 12px var(--ach-glow)) drop-shadow(0 0 25px var(--ach-glow))}}
-</style></head><body>
-<canvas id="game"></canvas><div id="hud"><span>SKY HOPPER</span><span id="best">BEST 000</span></div><div id="score">0</div>
-<div id="achievement" aria-live="polite"></div>
-<div class="panel" id="intro"><div class="card"><div style="font-size:12px;color:#9be52c;letter-spacing:3px">✦ THE NIGHT FLIGHT ✦</div><h1>SKY HOPPER</h1><p>ПРОЛЕТИ ЧЕРЕЗ ЗАБРОШЕННЫЙ СОБОР<br>И НЕ ЗАДЕНЬ БАНКИ MONSTER ULTRA</p><button id="play">НАЧАТЬ ПОЛЁТ</button><button id="rankOpen">MONSTER RANK</button><div class="small">КАСАЙСЯ ЭКРАНА, ЧТОБЫ ВЗМАХНУТЬ КРЫЛЬЯМИ</div></div></div>
-<div class="panel hidden" id="rank"><div class="card" id="rankCard">
-<div style="font-size:12px;color:#9be52c;letter-spacing:3px">✦ GLOBAL LEADERBOARD ✦</div>
-<h1>MONSTER RANK</h1>
-<table id="rankTable"><thead><tr><th>#</th><th>PLAYER</th><th>SCORE</th></tr></thead><tbody id="rankRows"></tbody></table>
-<div id="rankEmpty">ГЛОБАЛЬНЫЙ РЕЙТИНГ ПОКА НЕ ПОДКЛЮЧЁН.<br>ПОСЛЕ ПОДКЛЮЧЕНИЯ ОБЩЕЙ БАЗЫ ЗДЕСЬ ПОЯВЯТСЯ ВСЕ ИГРОКИ.</div>
-<button id="rankBack">BACK</button>
-</div></div>
-<div class="panel hidden" id="dead"><div class="card"><div style="color:#a7e52b;font-size:20px">✦</div><h1>GAME OVER</h1><p>СЧЁТ: <b id="final">0</b><br>РЕКОРД: <b id="record">0</b></p><button id="retry">ЕЩЁ РАЗ</button><div class="small">THE NIGHT IS NOT OVER</div></div></div>
-<script>
-const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();tg.setBackgroundColor?.('#08090d');tg.setHeaderColor?.('#08090d')}
-const c=document.querySelector('#game'),g=c.getContext('2d');let W,H,D,ground,frame=0,state='ready',score=0,best=+(localStorage.getItem('skyhopper_best')||0),bat,pipes=[];
-const $=id=>document.getElementById(id);
-const achievementMilestones={
-  10:{text:'(+ rap)',fire:'#ff3b16',fire2:'#ff1717',core:'#fff0a0',glow:'#ff3218',textColor:'#fff7ed'},
-  30:{text:'(mega rap)',fire:'#168cff',fire2:'#174bff',core:'#d9f4ff',glow:'#287dff',textColor:'#f2f8ff'},
-  50:{text:'(ultra rap)',fire:'#ff55c8',fire2:'#428bff',core:'#fff0ff',glow:'#b54cff',textColor:'#fff3ff'},
-  100:{text:'(holy shit)',fire:'#a5ff00',fire2:'#4dff00',core:'#f2ffad',glow:'#8cff00',textColor:'#f7ffdf'}
-};
-let achievementTimer;
-function showAchievement(value){
- const item=achievementMilestones[value];if(!item)return;
- const el=$('achievement');el.textContent=item.text;
- el.style.setProperty('--ach-fire',item.fire);
- el.style.setProperty('--ach-fire2',item.fire2);
- el.style.setProperty('--ach-core',item.core);
- el.style.setProperty('--ach-glow',item.glow);
- el.style.setProperty('--ach-text',item.textColor);
- el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
- clearTimeout(achievementTimer);
- achievementTimer=setTimeout(()=>el.classList.remove('show'),1700);
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090b10;color:#eee;font-family:Georgia,serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;image-rendering:pixelated}#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,#030509aa 100%)}#hud{position:fixed;inset:0;pointer-events:none;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}.top{display:flex;justify-content:space-between;align-items:flex-start;padding-top:12px}.brand{font-size:12px;letter-spacing:4px;color:#c7b58d;text-shadow:0 2px #000}.location{font-size:10px;letter-spacing:2px;color:#9ca1a7;margin-top:5px}.health{width:150px;height:12px;border:1px solid #9e8d70;background:#17191b;padding:2px;box-shadow:0 2px 8px #000}.health>i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#7b2528,#c34b3c)}.healthlabel{text-align:right;font:10px Arial;color:#c9bda5;margin-top:4px;letter-spacing:1px}#message{position:absolute;top:19%;left:0;width:100%;text-align:center;color:#e5d4ac;font-size:clamp(18px,4vw,28px);letter-spacing:4px;text-shadow:0 3px 4px #000;opacity:0;transition:opacity .3s}#controls{position:fixed;inset:auto 0 0;height:175px;pointer-events:none}.stick{position:absolute;left:24px;bottom:24px;width:112px;height:112px;border:1px solid #c7b58d66;border-radius:50%;background:#11182088;pointer-events:auto;touch-action:none}.nub{position:absolute;left:34px;top:34px;width:42px;height:42px;border-radius:50%;background:#c7b58d99;border:1px solid #e9d8b0}.action{position:absolute;right:26px;bottom:34px;width:76px;height:76px;border-radius:50%;border:1px solid #c7b58d;background:radial-gradient(#544532,#1c1b19);color:#f2dfb6;font-size:11px;letter-spacing:1px;pointer-events:auto;box-shadow:0 4px 16px #000;touch-action:none}.action:active{transform:scale(.94);background:#80633b}.hint{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#c6c0b2aa;font:10px Arial;letter-spacing:1px}#start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(#07090bd9,#07090bf0);z-index:5;padding:24px;text-align:center}#panel{max-width:440px;width:100%;border:1px solid #8d7956;padding:34px 24px;background:linear-gradient(145deg,#17191b,#090b0e);box-shadow:0 20px 80px #000}#panel h1{margin:0;color:#e0c99c;font-size:clamp(36px,10vw,58px);letter-spacing:7px;font-weight:normal;text-shadow:0 4px #493a27}#panel .sub{color:#9a9a93;font:11px Arial;letter-spacing:3px;margin:10px 0 30px}#panel p{color:#c6c0b2;line-height:1.6;font-size:14px}#play{margin-top:20px;border:1px solid #b59a69;background:#51432e;color:#f4e3bd;padding:14px 32px;font:13px Georgia;letter-spacing:3px}#play:active{background:#80633b}#dead{display:none;position:fixed;inset:0;z-index:4;background:#050608c9;align-items:center;justify-content:center;text-align:center}#dead h2{font-weight:normal;color:#c9a878;letter-spacing:5px;font-size:32px}#dead button{background:#51432e;border:1px solid #b59a69;color:#f4e3bd;padding:12px 24px;letter-spacing:2px}
+</style>
+</head>
+<body><div id="game"></div><div id="vignette"></div>
+<div id="hud"><div class="top"><div><div class="brand">CASTLEFALL</div><div class="location">THE FORSAKEN KEEP · ACT I</div></div><div><div class="health"><i id="hpbar"></i></div><div class="healthlabel" id="hplabel">100 / 100 VITALITY</div></div></div><div id="message"></div></div>
+<div id="controls"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><button class="action" id="attack">STRIKE</button><div class="hint">WASD / ARROWS TO MOVE · SPACE TO STRIKE</div></div>
+<div id="start"><div id="panel"><h1>CASTLEFALL</h1><div class="sub">THE FORSAKEN KEEP</div><p>A forgotten fortress stirs beneath the storm.<br>Steel your blade, knight. Something is waiting in the dark.</p><button id="play">ENTER THE KEEP</button></div></div>
+<div id="dead"><div><h2>FALLEN KNIGHT</h2><p style="color:#aaa">The keep claims another soul.</p><button id="retry">RISE AGAIN</button></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const mount=document.querySelector('#game');
+const renderer=new THREE.WebGLRenderer({antialias:false, powerPreference:'high-performance'});renderer.setPixelRatio(1);renderer.setSize(Math.max(320,Math.floor(innerWidth*.55)),Math.max(240,Math.floor(innerHeight*.55)),false);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.BasicShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;mount.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x111923);scene.fog=new THREE.FogExp2(0x111923,.035);
+const camera=new THREE.PerspectiveCamera(37,innerWidth/innerHeight,.1,100);camera.position.set(8,11,12);
+scene.add(new THREE.HemisphereLight(0x9eabc2,0x25201b,1.4));const moon=new THREE.DirectionalLight(0x9eabc2,1.1);moon.position.set(-6,12,5);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);moon.shadow.camera.left=-18;moon.shadow.camera.right=18;moon.shadow.camera.top=18;moon.shadow.camera.bottom=-18;scene.add(moon);
+const mat=(c,rough=1)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:0});
+const stone=mat(0x55565a),stone2=mat(0x3d4147),floorMat=mat(0x34383a),moss=mat(0x343f35),wood=mat(0x493526),gold=mat(0x9a7845),iron=mat(0x89919a,.65),black=mat(0x171b21),red=mat(0x8f332d);
+function box(parent,x,y,z,sx,sy,sz,material,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m}
+// Castle courtyard floor and raised flagstones
+box(scene,0,-.35,0,26,.7,26,floorMat,false);
+for(let x=-12;x<=12;x+=2)for(let z=-12;z<=12;z+=2){if(Math.random()>.18){const b=box(scene,x,-.02,z,1.92,.08,1.92,Math.random()>.7?stone2:stone,false);b.position.y=-.02+Math.random()*.025}}
+// enclosing broken walls
+for(let i=-12;i<=12;i+=2){box(scene,i,1.35,-12,1.9,2.7,.8,stone);box(scene,-12,1.35,i,.8,2.7,1.9,stone);box(scene,12,1.35,i,.8,2.7,1.9,stone)}
+// back wall with gate opening, broken parapets
+for(let x of [-10,-8,-6,6,8,10]){box(scene,x,1.6,12,1.9,3.2,.8,stone);box(scene,x,3.5,12,2,.5,1,stone2)}
+box(scene,0,3.2,12,8,.6,.8,stone2);box(scene,-3.8,1.4,12,.5,2.8,1,stone2);box(scene,3.8,1.4,12,.5,2.8,1,stone2);
+// towers, pillars, rubble
+for(const [x,z,h] of [[-9,-8,3.7],[9,-8,4.4],[-9,8,3],[9,8,3.5]]){box(scene,x,h/2,z,2.3,h,2.3,stone2);box(scene,x,h+.15,z,2.6,.35,2.6,stone);box(scene,x,h+.5,z,1.7,.4,1.7,stone2)}
+for(let i=0;i<28;i++){let x=(Math.random()-.5)*21,z=(Math.random()-.5)*20;if(Math.abs(x)<2&&z>3)continue;const r=box(scene,x,.1,z,.35+Math.random()*.7,.2+Math.random()*.35,.35+Math.random()*.7,Math.random()>.5?stone:stone2);r.rotation.y=Math.random()*2}
+// banners
+for(const x of [-5,5]){box(scene,x,2.9,7,.13,3,.13,iron);const cloth=box(scene,x,2.2,7.08,.95,1.35,.08,red,false);cloth.rotation.z=.04}
+// torches, flame sprites with lights
+const flames=[];function torch(x,z){box(scene,x,.9,z,.14,1.6,.14,wood);const f=new THREE.Mesh(new THREE.OctahedronGeometry(.24,0),new THREE.MeshBasicMaterial({color:0xff9b42}));f.position.set(x,1.9,z);scene.add(f);const l=new THREE.PointLight(0xff8a38,3.5,8,2);l.position.set(x,2,z);scene.add(l);flames.push({f,l,phase:Math.random()*6})}
+[[-8,-3],[8,-3],[-5,10],[5,10],[-10,2],[10,2]].forEach(p=>torch(...p));
+// player character, stylized low-poly knight
+const player=new THREE.Group();scene.add(player);const body=new THREE.Group();player.add(body);
+box(body,0,.9,0,.65,.78,.42,iron);box(body,0,1.48,0,.55,.55,.5,stone2);box(body,0,1.55,-.27,.28,.18,.12,gold);box(body,0,1.86,0,.48,.48,.46,iron);box(body,0,1.91,-.25,.28,.16,.08,black);box(body,0,2.12,0,.1,.28,.12,gold);
+for(const x of [-.43,.43]){box(body,x,.95,0,.25,.65,.28,stone2);box(body,x,.25,0,.27,.5,.3,iron)}
+const armL=box(body,-.53,1.15,0,.23,.68,.25,iron),armR=box(body,.53,1.15,0,.23,.68,.25,iron);
+const sword=new THREE.Group();sword.position.set(.68,1.25,-.05);body.add(sword);box(sword,0,.45,0,.11,.85,.12,iron);box(sword,0,.04,0,.5,.1,.18,gold);box(sword,0,-.15,0,.14,.28,.14,wood);
+// enemies
+const enemies=[];function enemy(x,z){const g=new THREE.Group();scene.add(g);box(g,0,.75,0,.62,.9,.45,black);box(g,0,1.35,0,.55,.48,.48,stone2);box(g,-.13,1.4,-.25,.1,.08,.05,red,false);box(g,.13,1.4,-.25,.1,.08,.05,red,false);box(g,.4,.75,0,.18,.7,.2,iron);const bar=box(g,0,1.8,0,.8,.07,.08,red,false);g.position.set(x,0,z);enemies.push({g,hp:3,bar,attack:0,dead:false})}
+enemy(-4,-3);enemy(4,-5);enemy(0,5);
+const state={started:false,hp:100,attack:0,invuln:0,score:0};const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.code==='Space'){e.preventDefault();strike()}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let joy={x:0,y:0},touchId=null;const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');stick.addEventListener('pointerdown',e=>{touchId=e.pointerId;stick.setPointerCapture(touchId);moveJoy(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===touchId)moveJoy(e)});function moveJoy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.max(1,Math.hypot(dx,dy)),d=Math.min(36,len);joy.x=dx/len*d/36;joy.y=dy/len*d/36;nub.style.transform=`translate(${joy.x*36}px,${joy.y*36}px)`}function resetJoy(){joy.x=joy.y=0;touchId=null;nub.style.transform=''}stick.addEventListener('pointerup',resetJoy);stick.addEventListener('pointercancel',resetJoy);
+document.querySelector('#attack').addEventListener('pointerdown',e=>{e.preventDefault();strike()});
+function strike(){if(!state.started||state.attack>0)return;state.attack=.42;sword.rotation.x=-1.7; sword.rotation.z=-.8;let hit=false;for(const en of enemies){if(en.dead)continue;const d=player.position.distanceTo(en.g.position);if(d<2.5){en.hp--;en.bar.scale.x=Math.max(.01,en.hp/3);en.bar.position.x=-(1-en.hp/3)*.4;if(en.hp<=0){en.dead=true;en.g.visible=false;state.score++;showMessage('ENEMY SLAIN')}}} }
+function showMessage(t){const el=document.querySelector('#message');el.textContent=t;el.style.opacity=1;clearTimeout(showMessage.t);showMessage.t=setTimeout(()=>el.style.opacity=0,1100)}
+function damage(){if(state.invuln>0)return;state.hp=Math.max(0,state.hp-12);state.invuln=.8;document.querySelector('#hpbar').style.width=state.hp+'%';document.querySelector('#hplabel').textContent=state.hp+' / 100 VITALITY';if(state.hp<=0){document.querySelector('#dead').style.display='flex';state.started=false}}
+function reset(){state.hp=100;state.score=0;player.position.set(0,0,0);enemies.forEach(e=>{e.hp=3;e.dead=false;e.g.visible=true;e.bar.scale.x=1;e.bar.position.x=0});document.querySelector('#hpbar').style.width='100%';document.querySelector('#hplabel').textContent='100 / 100 VITALITY';document.querySelector('#dead').style.display='none';state.started=true;showMessage('THE KEEP IS NOT EMPTY')}
+document.querySelector('#play').onclick=()=>{document.querySelector('#start').style.display='none';reset()};document.querySelector('#retry').onclick=reset;
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;flames.forEach(o=>{o.f.scale.setScalar(.8+Math.sin(t*13+o.phase)*.18);o.l.intensity=3+Math.sin(t*17+o.phase)*.65});if(state.started){let x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,z=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;const len=Math.hypot(x,z);if(len>1){x/=len;z/=len}const speed=3.25;player.position.x=THREE.MathUtils.clamp(player.position.x+x*speed*dt,-10.7,10.7);player.position.z=THREE.MathUtils.clamp(player.position.z+z*speed*dt,-10.7,10.7);if(len>.08){player.rotation.y=Math.atan2(x,z);body.position.y=Math.abs(Math.sin(t*12))*.055}if(state.attack>0){state.attack-=dt;if(state.attack<=0){sword.rotation.set(0,0,0)}}if(state.invuln>0)state.invuln-=dt;
+for(const en of enemies){if(en.dead)continue;const dx=player.position.x-en.g.position.x,dz=player.position.z-en.g.position.z,d=Math.hypot(dx,dz);if(d<6&&d>1.05){en.g.position.x+=dx/d*dt*.85;en.g.position.z+=dz/d*dt*.85;en.g.rotation.y=Math.atan2(dx,dz)}if(d<1.25){en.attack-=dt;if(en.attack<=0){damage();en.attack=1.1}}}
 }
-$('best').textContent='BEST '+String(best).padStart(3,'0');
-function resize(){D=1;W=c.clientWidth;H=c.clientHeight;c.width=W*D;c.height=H*D;g.setTransform(D,0,0,D,0,0);ground=H-48;if(!bat)reset()}
-function reset(){bat={x:W*.28,y:H*.46,vy:0,rot:0};pipes=[];score=0;frame=0;$('score').textContent='0'}
-function begin(){reset();state='play';$('intro').classList.add('hidden');$('dead').classList.add('hidden');$('score').classList.remove('hidden');flap()}
-function flap(){if(state==='ready'){begin();return}if(state==='play')bat.vy=-6.0}
-function die(){if(state!=='play')return;state='dead';best=Math.max(best,score);localStorage.setItem('skyhopper_best',best);$('best').textContent='BEST '+String(best).padStart(3,'0');$('final').textContent=score;$('record').textContent=best;$('dead').classList.remove('hidden');$('score').classList.add('hidden')}
-$('play').onclick=begin;$('retry').onclick=begin;
-$('rankOpen').onclick=()=>{$('intro').classList.add('hidden');$('rank').classList.remove('hidden')};
-$('rankBack').onclick=()=>{$('rank').classList.add('hidden');$('intro').classList.remove('hidden')};
-document.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(state==='ready')begin();else flap()});
-addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();flap()}});
-function px(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
-function background(){
- px(0,0,W,H,'#090a10');
- // deep stone nave
- px(W*.055,0,W*.89,ground,'#17171d');
- for(let y=0;y<ground;y+=46){px(0,y,W,2,'#29272e');for(let x=(y%92?18:54);x<W;x+=74)px(x,y,2,46,'#29272e')}
- // cathedral arch silhouette
- g.fillStyle='#07080d';g.beginPath();g.moveTo(W*.12,ground);g.lineTo(W*.12,H*.32);g.quadraticCurveTo(W*.5,-H*.14,W*.88,H*.32);g.lineTo(W*.88,ground);g.closePath();g.fill();
- g.strokeStyle='#49434a';g.lineWidth=9;g.beginPath();g.moveTo(W*.12,ground);g.lineTo(W*.12,H*.32);g.quadraticCurveTo(W*.5,-H*.14,W*.88,H*.32);g.lineTo(W*.88,ground);g.stroke();
- // stained glass pointed window
- g.fillStyle='#25242a';g.beginPath();g.moveTo(W*.5,H*.075);g.lineTo(W*.79,H*.29);g.lineTo(W*.75,H*.63);g.lineTo(W*.25,H*.63);g.lineTo(W*.21,H*.29);g.closePath();g.fill();
- g.fillStyle='#777052';g.beginPath();g.moveTo(W*.5,H*.105);g.lineTo(W*.75,H*.30);g.lineTo(W*.71,H*.59);g.lineTo(W*.29,H*.59);g.lineTo(W*.25,H*.30);g.closePath();g.fill();
- // coloured glass panels
- const panes=['#6e7770','#a39468','#59616a','#8a6a63','#b3a47c'];
- for(let i=0;i<5;i++){let xx=W*(.28+i*.09);px(xx,H*.29,W*.075,H*.29,panes[i]);px(xx+4,H*.30,2,H*.27,'#24242b')}
- // central dark broken section, mullions and cracks
- px(W*.47,H*.13,W*.06,H*.46,'#181921');px(W*.25,H*.43,W*.5,5,'#292a31');
- g.strokeStyle='#272a32';g.lineWidth=3;for(let i=0;i<4;i++){g.beginPath();g.moveTo(W*(.27+i*.13),H*.32);g.lineTo(W*(.32+i*.11),H*.42);g.lineTo(W*(.29+i*.12),H*.49);g.stroke()}
- // pillars
- for(let side=0;side<2;side++){let x=side?W*.87:W*.045;px(x,0,W*.08,ground,'#111218');px(x+W*.018,H*.25,W*.045,ground*.65,'#343239');px(x,H*.25,W*.08,8,'#655a50');px(x,H*.62,W*.08,8,'#655a50');px(x,H*.66,W*.08,6,'#211f26')}
- // foreground floor, mist
- px(0,ground,W,H-ground,'#29272d');for(let x=0;x<W;x+=44)px(x,ground+9,2,H-ground,'#48434a');for(let y=ground+24;y<H;y+=24)px(0,y,W,1,'#3a363e');
- let mist=g.createLinearGradient(0,ground-95,0,H);mist.addColorStop(0,'#3b3a4200');mist.addColorStop(1,'#77737a77');g.fillStyle=mist;g.fillRect(0,ground-95,W,H-ground+95);
- // subtle floating dust
- for(let i=0;i<16;i++){let xx=(i*83+frame*.18)%W,yy=(i*47+frame*.11)%(ground-30);px(xx,yy,2,2,'#a49a82')}
-}
-const CAN_W=77,CAN_H=163,CAN_SCALE=1.2;
-function chain(x,y){
- // Отдельная цепь для каждой верхней банки: звенья доходят до крышки.
- const cx=x+32*CAN_SCALE, end=y-2;
- g.save();g.lineWidth=2;g.strokeStyle='#77736c';
- for(let yy=3,i=0;yy<end;yy+=10,i++){
-  g.beginPath();
-  if(i%2===0)g.ellipse(cx,yy+4,2.1,4.2,0,0,Math.PI*2);
-  else g.ellipse(cx,yy+4,4.2,2.1,0,0,Math.PI*2);
-  g.stroke();
- }
- g.fillStyle='#a49b88';g.fillRect(cx-3,y-4,6,3);
- g.restore();
-}
-function puddle(x,y){
- // Небольшая ярко-зелёная лужица на крышке нижней банки.
- const sx=Math.round(x), sy=Math.round(y);
- px(sx+15,sy+5,28,3,'#477b12');
- px(sx+11,sy+7,38,3,'#79bd1b');
- px(sx+16,sy+4,25,3,'#a7e52b');
- px(sx+21,sy+3,13,2,'#d0ff65');
- px(sx+9,sy+8,5,2,'#a7e52b');px(sx+48,sy+8,4,2,'#8bd523');
-}
-function canColumn(x,canY){
- const top=canY+CAN_H,h=Math.max(0,ground-top);if(h<8)return;
- const left=Math.round(x+8),width=58;
- px(left-5,top,width+10,5,'#777078');px(left-2,top+5,width+4,Math.max(0,h-10),'#302d35');
- px(left+4,top+7,width-8,Math.max(0,h-14),'#45404a');
- for(let yy=top+17;yy<ground-8;yy+=27){px(left-1,yy,width+2,3,'#211f27');px(left+7,yy+4,3,14,'#5b535d');px(left+width-10,yy+4,3,14,'#24212a')}
- px(left-7,ground-8,width+14,8,'#777078');px(left-3,ground-12,width+6,4,'#aaa0a0');
-}
-function can(x,y,upper){
- // Чёрная пиксельная банка Monster с сохранённой эмблемой
- g.save();g.translate(Math.round(x),Math.round(y));g.scale(CAN_SCALE,CAN_SCALE);
- // алюминиевые края и полностью чёрный корпус
- px(12,0,40,5,'#77777b');px(8,5,48,5,'#39393e');
- px(4,10,56,108,'#08090c');px(8,13,5,100,'#18191e');px(13,13,3,100,'#101116');
- px(49,13,5,100,'#050609');px(54,13,5,100,'#020306');
- px(8,112,48,7,'#17181d');px(12,119,40,5,'#55565b');px(16,124,32,2,'#77787d');
- // тёмная этикетка и тонкие блики
- px(16,18,32,3,'#24252a');px(12,24,40,2,'#111217');
- px(14,29,36,68,'#090a0e');px(17,32,30,2,'#191a20');
- // фирменная зелёная эмблема-коготь
- px(21,39,5,34,'#a7e52b');px(27,34,5,43,'#a7e52b');px(34,39,5,34,'#a7e52b');
- px(19,67,7,10,'#a7e52b');px(27,72,6,10,'#a7e52b');px(35,67,7,10,'#a7e52b');
- px(20,44,3,16,'#d4ff70');px(28,41,2,21,'#d4ff70');px(35,45,2,15,'#d4ff70');
- g.fillStyle='#a7e52b';g.font='bold 5px monospace';g.textAlign='center';g.fillText('MONSTER',32,88);
- g.fillStyle='#d5e9b0';g.font='bold 6px monospace';g.fillText('ULTRA',32,104);
- // кольца алюминия сверху и снизу
- px(10,7,44,2,'#929397');px(10,116,44,2,'#393a40');
- if(upper){let t=frame%42;px(30,126,4,5,'#a6f32a');if(t>8)px(30,132+(t-8)*.65,4,5,'#a6f32a');if(t>22)px(39,127+(t-22)*.8,3,4,'#a6f32a');if(t>30)px(22,137,3,3,'#a6f32a')}
- g.restore();
- if(!upper)puddle(x,y);
-}
-function batDraw(){
- g.save();g.translate(Math.round(bat.x),Math.round(bat.y));g.rotate(bat.rot);
- const flap=Math.sin(frame*.48),up=flap>0;
- // Маленький вампирский хвостик
- px(-2,12,4,8,'#21131f');px(-5,18,4,4,'#21131f');px(-1,20,3,4,'#8e2948');
- // Крылья в силуэте летучей мыши: острые верхние пики и глубокие зигзагообразные вырезы.
- // Рисуем одно крыло и зеркалим его, чтобы форма оставалась симметричной.
- for(const side of [-1,1]){
-  g.save();g.translate(side*7,-2);g.scale(side,1);
-  // Крылья сильнее загнуты вниз: внешние концы и зубцы ниже туловища.
-  g.rotate(up?0.12:0.32);
-  // Чёрный силуэт с высокими пиками сверху и длинной нисходящей кромкой.
-  g.fillStyle='#17121d';g.beginPath();
-  g.moveTo(0,0);
-  g.lineTo(11,-9);g.lineTo(22,-26);g.lineTo(27,-9);
-  g.lineTo(40,-19);g.lineTo(40,0);
-  g.lineTo(52,12);g.lineTo(49,25);
-  g.lineTo(42,34);g.lineTo(34,24);g.lineTo(27,36);
-  g.lineTo(19,25);g.lineTo(11,31);g.lineTo(3,15);g.lineTo(2,7);
-  g.closePath();g.fill();
-  // Бордовая перепонка повторяет новый глубокий изгиб крыла.
-  g.fillStyle='#8f3454';g.beginPath();
-  g.moveTo(3,1);g.lineTo(12,-4);g.lineTo(22,-19);g.lineTo(25,-5);
-  g.lineTo(38,-14);g.lineTo(37,2);g.lineTo(47,13);
-  g.lineTo(45,23);g.lineTo(41,28);g.lineTo(33,18);g.lineTo(27,29);
-  g.lineTo(19,18);g.lineTo(12,24);g.lineTo(5,12);g.closePath();g.fill();
-  // Прожилки подчёркивают кожистую вампирскую перепонку.
-  g.strokeStyle='#c66a88';g.lineWidth=1.5;g.lineCap='round';
-  g.beginPath();g.moveTo(5,3);g.lineTo(22,-15);g.lineTo(27,29);
-  g.moveTo(8,5);g.lineTo(38,-9);g.lineTo(42,28);
-  g.moveTo(10,7);g.lineTo(19,18);g.stroke();
-  g.restore();
- }
- // Острые ушки с розово-красной внутренней частью
- g.fillStyle='#211923';g.beginPath();g.moveTo(-10,-8);g.lineTo(-13,-24);g.lineTo(-2,-15);g.lineTo(0,-8);g.closePath();g.fill();
- g.fillStyle='#c66a88';g.beginPath();g.moveTo(-8,-12);g.lineTo(-10,-20);g.lineTo(-4,-15);g.closePath();g.fill();
- g.fillStyle='#211923';g.beginPath();g.moveTo(10,-8);g.lineTo(13,-24);g.lineTo(2,-15);g.lineTo(0,-8);g.closePath();g.fill();
- g.fillStyle='#c66a88';g.beginPath();g.moveTo(8,-12);g.lineTo(10,-20);g.lineTo(4,-15);g.closePath();g.fill();
- // Плюшевое тёмное тело и большая округлая голова
- px(-8,5,16,13,'#211923');px(-6,7,12,10,'#38303b');px(-5,12,10,5,'#8f3454');
- px(-12,-12,24,21,'#211923');px(-10,-10,20,17,'#38303b');px(-8,-8,16,13,'#48404a');
- // Пушистые щёчки и нахмуренные алые глаза — милые, но сердитые
- px(-10,0,4,4,'#a94b68');px(6,0,4,4,'#a94b68');
- px(-8,-5,7,3,'#21131f');px(1,-5,7,3,'#21131f');
- px(-7,-3,5,5,'#f05a70');px(2,-3,5,5,'#f05a70');
- px(-6,-2,2,3,'#fff0d9');px(3,-2,2,3,'#fff0d9');
- // Маленький нос, ухмылка и два вампирских клыка
- px(-2,3,4,3,'#21131f');px(-5,7,10,2,'#21131f');
- px(-5,8,3,4,'#fff0dc');px(2,8,3,4,'#fff0dc');
- // Маленький алый воротник
- px(-10,12,5,5,'#9b294d');px(-7,14,7,3,'#c34b68');px(5,12,5,5,'#9b294d');
- // Блик на лбу
- px(-2,-8,4,2,'#71606e');
- g.restore();
-}
-function loop(){
- frame++;background();
- if(state==='play'){
-  bat.vy+=.31;bat.y+=bat.vy;bat.rot=Math.max(-.45,Math.min(.8,bat.vy*.075));
-  if(frame%108===1){let gap=Math.max(175,Math.min(H*.30,260)),minTop=Math.max(105,H*.15),hang=[0,0,24,45,65,85][Math.floor(Math.random()*6)],baseLift=[0,0,0,0,38,65,90,112][Math.floor(Math.random()*8)],maxTop=ground-CAN_H-baseLift-gap-H*.12-28;let top=minTop+Math.random()*Math.max(0,maxTop-minTop)+hang;pipes.push({x:W+20,top,gap,hang,baseLift,passed:false})}
-  for(let p of pipes){let gameSpeed=2.15+Math.min(score,110)*0.017;p.x-=gameSpeed;if(!p.passed&&p.x+64<bat.x){p.passed=true;score++;$('score').textContent=score;showAchievement(score)}
-   let lowerTop=ground-CAN_H-(p.baseLift||0);if(bat.x+11>p.x+4&&bat.x-11<p.x+72&&(bat.y-11<p.top||bat.y+11>lowerTop))die()}
-  pipes=pipes.filter(p=>p.x>-100);if(bat.y+12>ground||bat.y<0)die();
- }
- for(let p of pipes){chain(p.x,p.top-CAN_H);can(p.x,p.top-CAN_H,true);let lowerY=ground-CAN_H-(p.baseLift||0);if((p.baseLift||0)>0)canColumn(p.x,lowerY);can(p.x,lowerY,false)}
- batDraw();if(state==='ready'){bat.y=H*.46+Math.sin(frame*.07)*4;bat.rot=0}
- requestAnimationFrame(loop);
-}
-addEventListener('resize',resize);resize();loop();
+const target=new THREE.Vector3(player.position.x+7,10,player.position.z+9);camera.position.lerp(target,.06);camera.lookAt(player.position.x,0,player.position.z);renderer.render(scene,camera)}animate();
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(Math.max(320,Math.floor(innerWidth*.55)),Math.max(240,Math.floor(innerHeight*.55)),false)}addEventListener('resize',resize);
 </script></body></html>
