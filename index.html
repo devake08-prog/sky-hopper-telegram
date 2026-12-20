@@ -45,6 +45,55 @@ button{font:bold 15px monospace;letter-spacing:2px;background:#a7e52b;color:#111
 <div class="panel hidden" id="dead"><div class="card"><div style="color:#a7e52b;font-size:20px">✦</div><h1>GAME OVER</h1><p>СЧЁТ: <b id="final">0</b><br>РЕКОРД: <b id="record">0</b></p><button id="retry">ЕЩЁ РАЗ</button><div class="small">THE NIGHT IS NOT OVER</div></div></div>
 <script>
 const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();tg.setBackgroundColor?.('#08090d');tg.setHeaderColor?.('#08090d')}
+
+const SUPABASE_URL='https://xioddvmqsnrrmkniwgud.supabase.co';
+const SUPABASE_KEY='sb_publishable_ol9IiXJEo1satYTC1XERpw_hpjxgHq1';
+const sbHeaders={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
+function playerIdentity(){
+ const u=tg?.initDataUnsafe?.user;
+ if(u?.id)return {id:String(u.id),name:(u.username?'@'+u.username:[u.first_name,u.last_name].filter(Boolean).join(' '))||('PLAYER '+u.id)};
+ let id=localStorage.getItem('monster_guest_id');
+ if(!id){id='guest_'+(crypto.randomUUID?.()||Math.random().toString(36).slice(2));localStorage.setItem('monster_guest_id',id)}
+ return {id,name:'GUEST'};
+}
+const player=playerIdentity();
+let rankBusy=false;
+async function loadMonsterRank(){
+ const rows=$('rankRows'),empty=$('rankEmpty');
+ rows.innerHTML='';
+ empty.textContent='ЗАГРУЗКА РЕЙТИНГА...';
+ try{
+  const url=SUPABASE_URL+'/rest/v1/leaderboard?select=player_name,best_score,telegram_id&order=best_score.desc,updated_at.asc&limit=100';
+  const res=await fetch(url,{headers:sbHeaders});
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  const data=await res.json();
+  if(!data.length){empty.textContent='ПОКА НЕТ РЕЗУЛЬТАТОВ. СТАНЬ ПЕРВЫМ!';return}
+  data.forEach((item,i)=>{
+   const tr=document.createElement('tr');
+   const rank=document.createElement('td');rank.textContent=String(i+1);
+   const name=document.createElement('td');name.textContent=item.player_name||'PLAYER';
+   const scoreCell=document.createElement('td');scoreCell.textContent=String(item.best_score??0);
+   if(item.telegram_id===player.id){tr.style.color='#a7e52b';name.textContent+='  ◀ YOU'}
+   tr.append(rank,name,scoreCell);rows.appendChild(tr);
+  });
+  empty.textContent='ТОП '+data.length+' · ОБНОВЛЯЕТСЯ ПОСЛЕ ИГРЫ';
+ }catch(err){
+  empty.textContent='НЕ УДАЛОСЬ ЗАГРУЗИТЬ РЕЙТИНГ. ПРОВЕРЬ SQL НАСТРОЙКУ SUPABASE.';
+  console.error('Monster Rank load:',err);
+ }
+}
+async function submitMonsterScore(value){
+ if(rankBusy||!Number.isFinite(value)||value<0)return;
+ rankBusy=true;
+ try{
+  const res=await fetch(SUPABASE_URL+'/rest/v1/rpc/submit_monster_score',{
+   method:'POST',headers:{...sbHeaders,'Prefer':'return=minimal'},
+   body:JSON.stringify({p_telegram_id:player.id,p_player_name:player.name.slice(0,40),p_score:Math.floor(value)})
+  });
+  if(!res.ok)throw new Error('HTTP '+res.status+' '+(await res.text()));
+ }catch(err){console.error('Monster Rank save:',err)}
+ finally{rankBusy=false}
+}
 const c=document.querySelector('#game'),g=c.getContext('2d');let W,H,D,ground,frame=0,state='ready',score=0,best=+(localStorage.getItem('skyhopper_best')||0),bat,pipes=[];
 const $=id=>document.getElementById(id);
 const achievementMilestones={
@@ -71,9 +120,9 @@ function resize(){D=1;W=c.clientWidth;H=c.clientHeight;c.width=W*D;c.height=H*D;
 function reset(){bat={x:W*.28,y:H*.46,vy:0,rot:0};pipes=[];score=0;frame=0;$('score').textContent='0'}
 function begin(){reset();state='play';$('intro').classList.add('hidden');$('dead').classList.add('hidden');$('score').classList.remove('hidden');flap()}
 function flap(){if(state==='ready'){begin();return}if(state==='play')bat.vy=-6.0}
-function die(){if(state!=='play')return;state='dead';best=Math.max(best,score);localStorage.setItem('skyhopper_best',best);$('best').textContent='BEST '+String(best).padStart(3,'0');$('final').textContent=score;$('record').textContent=best;$('dead').classList.remove('hidden');$('score').classList.add('hidden')}
+function die(){if(state!=='play')return;state='dead';best=Math.max(best,score);localStorage.setItem('skyhopper_best',best);$('best').textContent='BEST '+String(best).padStart(3,'0');$('final').textContent=score;$('record').textContent=best;$('dead').classList.remove('hidden');$('score').classList.add('hidden');submitMonsterScore(best)}
 $('play').onclick=begin;$('retry').onclick=begin;
-$('rankOpen').onclick=()=>{$('intro').classList.add('hidden');$('rank').classList.remove('hidden')};
+$('rankOpen').onclick=()=>{$('intro').classList.add('hidden');$('rank').classList.remove('hidden');loadMonsterRank()};
 $('rankBack').onclick=()=>{$('rank').classList.add('hidden');$('intro').classList.remove('hidden')};
 document.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(state==='ready')begin();else flap()});
 addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();flap()}});
