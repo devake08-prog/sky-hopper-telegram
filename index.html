@@ -1,207 +1,66 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>FOCUS — Winter City</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7">
+<title>netsukiyou</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9aa9b5;font-family:Inter,Arial,sans-serif;touch-action:none}
-#renderCanvas{width:100%;height:100%;display:block;outline:none}
-#hud{position:fixed;inset:0;pointer-events:none;color:#f4f7fb;text-shadow:0 2px 8px #08131fcc}
-.panel{background:linear-gradient(145deg,#101923c9,#0b121bc4);border:1px solid #ffffff24;box-shadow:0 8px 30px #0003;backdrop-filter:blur(14px);border-radius:14px}
-#speed{position:absolute;top:15px;left:15px;padding:10px 15px;min-width:106px}
-#speed strong{font-size:27px;letter-spacing:-1px}#speed small{font-size:10px;color:#c5d2dd;letter-spacing:1.2px}
-#gear{font-size:10px;color:#b9c9d6;margin-top:1px}
-#brand{position:absolute;top:15px;right:15px;padding:10px 13px;text-align:right;font-size:11px;letter-spacing:1.5px;font-weight:800}
-#brand span{display:block;color:#9eafbd;font-size:9px;font-weight:500;letter-spacing:1px;margin-top:4px}
-#help{position:absolute;top:82px;right:15px;padding:8px 11px;font-size:10px;color:#d4e0e9}
-#controls{position:absolute;bottom:18px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:end;pointer-events:auto}
-.cluster,.pedals{display:flex;gap:10px;align-items:end}
-.ctrl{width:64px;height:64px;border:1px solid #ffffff65;border-radius:18px;background:linear-gradient(145deg,#34485acb,#101c2bc9);color:white;font-size:24px;box-shadow:0 7px 20px #0004;backdrop-filter:blur(12px);touch-action:none}
-.ctrl:active{background:#66849ccc;transform:scale(.97)}
-.pedals .ctrl{height:78px;width:62px;font-size:12px;font-weight:800;letter-spacing:.5px}
-#note{position:absolute;bottom:105px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10px;color:#e5edf3;background:#111b26a6;padding:7px 11px;border-radius:20px}
-#loading{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#71899b,#172431);color:white;z-index:5;transition:opacity .5s}
-#loading div{text-align:center;letter-spacing:3px;font-size:12px}#loading b{display:block;font-size:28px;letter-spacing:5px;margin-bottom:8px}
-@media(min-width:800px){#controls{left:28px;right:28px;bottom:24px}.ctrl{width:70px;height:70px}}
-</style>
-<script src="https://cdn.babylonjs.com/babylon.js"></script>
-</head>
-<body>
-<canvas id="renderCanvas"></canvas>
-<div id="loading"><div><b>FOCUS</b>WINTER CITY<br><small style="opacity:.65">ЗАГРУЗКА ГОРОДА…</small></div></div>
-<div id="hud">
- <div id="speed" class="panel"><strong id="speedNum">0</strong> <small>КМ/Ч</small><div id="gear">D · WINTER DRIVE</div></div>
- <div id="brand" class="panel">FOCUS III<span>HATCHBACK · GRAPHITE GREY</span></div>
- <div id="help" class="panel">WASD / ← → · ПРОБЕЛ — РУЧНИК</div>
- <div id="note">Свободная езда · зимний город · камера от третьего лица</div>
- <div id="controls">
-  <div class="cluster"><button class="ctrl" data-key="left">◀</button><button class="ctrl" data-key="right">▶</button></div>
-  <div class="pedals"><button class="ctrl" data-key="brake">ТОРМОЗ</button><button class="ctrl" data-key="gas">ГАЗ</button></div>
- </div>
-</div>
+:root{color-scheme:light;--bg:#f5f5f7;--surface:#fff;--surface2:#f0f0f3;--text:#17171a;--muted:#85858e;--line:rgba(25,25,30,.08);--accent:#24242a;--good:#26845b;--shadow:0 12px 35px rgba(20,20,30,.055)}
+[data-theme=dark]{color-scheme:dark;--bg:#101012;--surface:#1b1b1f;--surface2:#25252a;--text:#f5f5f7;--muted:#96969f;--line:rgba(255,255,255,.09);--accent:#f3f3f5;--good:#58c58d;--shadow:0 12px 35px rgba(0,0,0,.2)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;letter-spacing:-.02em;transition:background .25s,color .25s}button,input,select{font:inherit}button{cursor:pointer;color:inherit}#app{max-width:680px;margin:auto;min-height:100dvh;padding:env(safe-area-inset-top) 18px calc(92px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 24px}.brand{font-size:21px;font-weight:720;letter-spacing:-.055em}.round{width:42px;height:42px;border:0;border-radius:50%;background:var(--surface);display:grid;place-items:center;box-shadow:var(--shadow)}.round svg{width:19px;height:19px;stroke:var(--text);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:34px;line-height:1.05;letter-spacing:-.06em;margin:4px 0 8px;font-weight:720}.sub{color:var(--muted);font-size:14px}.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:28px 1px 13px}.sectionhead h2{font-size:17px;margin:0;font-weight:680}.smallbtn{border:0;background:transparent;color:var(--muted);font-size:13px;padding:8px}
+.overview{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:var(--shadow);margin-top:22px}.ovtop{display:flex;justify-content:space-between;align-items:center}.eyebrow{font-size:11px;letter-spacing:.11em;color:var(--muted);font-weight:650}.bigstat{font-size:32px;font-weight:720;letter-spacing:-.06em;margin-top:8px}.progress{height:6px;border-radius:8px;background:var(--surface2);overflow:hidden;margin-top:16px}.progress>i{display:block;height:100%;border-radius:8px;background:var(--text);transition:width .35s}.ovfoot{display:flex;justify-content:space-between;margin-top:10px;color:var(--muted);font-size:12px}
+.activity{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:15px;margin-bottom:10px;box-shadow:var(--shadow)}.actrow{display:flex;align-items:center;gap:12px}.glyph{width:43px;height:43px;border-radius:14px;background:var(--surface2);display:grid;place-items:center;flex:none}.glyph svg{width:21px;height:21px;stroke:var(--text);fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.actmain{min-width:0;flex:1}.actname{font-weight:660;font-size:15px}.actmeta{font-size:12px;color:var(--muted);margin-top:4px}.check{width:37px;height:37px;border:1px solid var(--line);background:var(--surface2);border-radius:50%;display:grid;place-items:center;transition:.18s}.check.done{background:var(--text);color:var(--bg);border-color:var(--text);transform:scale(1.03)}.check svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}.actbottom{display:flex;align-items:center;justify-content:space-between;margin-top:13px;padding-left:55px}.mini-progress{height:4px;background:var(--surface2);border-radius:8px;flex:1;margin-right:12px;overflow:hidden}.mini-progress i{height:100%;display:block;background:var(--text);border-radius:8px}.actbottom span{font-size:11px;color:var(--muted)}
+nav{position:fixed;z-index:5;bottom:0;left:0;right:0;padding:9px 14px calc(9px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(22px);border-top:1px solid var(--line)}.navinner{max-width:620px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:3px}.tab{border:0;background:transparent;border-radius:14px;padding:7px 2px 5px;color:var(--muted);display:grid;justify-items:center;gap:3px;font-size:10px}.tab svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.tab.active{color:var(--text);background:var(--surface2);font-weight:650}
+.primary{border:0;border-radius:15px;background:var(--text);color:var(--bg);padding:14px 17px;font-weight:650;width:100%;transition:transform .12s,opacity .12s}.primary:active,.round:active,.tab:active,.check:active{transform:scale(.96)}.secondary{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px}.empty{padding:28px 18px;text-align:center;border:1px dashed var(--line);border-radius:20px;color:var(--muted);line-height:1.5}.field{display:grid;gap:7px;margin:15px 0}.field label{font-size:12px;color:var(--muted);font-weight:600}.field input,.field select{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:13px;padding:13px;outline:none}.field input:focus,.field select:focus{border-color:var(--muted)}.chips{display:flex;gap:7px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:var(--surface);padding:9px 12px;border-radius:12px;font-size:13px}.chip.selected{background:var(--text);color:var(--bg);border-color:var(--text)}.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.slot{padding:12px 8px;border:1px solid var(--line);background:var(--surface);border-radius:13px;text-align:center;font-size:13px}.slot.selected{border-color:var(--text);background:var(--surface2);font-weight:650}.page{animation:appear .22s ease}@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}.back{border:0;background:transparent;color:var(--muted);padding:5px 0 16px}.statsgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.statbox{padding:17px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}.statbox strong{font-size:26px;letter-spacing:-.05em;display:block}.statbox span{font-size:12px;color:var(--muted)}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:13px}.day{aspect-ratio:1;border-radius:9px;background:var(--surface2);display:grid;place-items:center;font-size:11px;color:var(--muted)}.day.hit{background:var(--text);color:var(--bg)}.listrow{display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-bottom:1px solid var(--line)}.muted{color:var(--muted)}.toast{position:fixed;bottom:100px;left:50%;transform:translate(-50%,12px);opacity:0;background:var(--text);color:var(--bg);padding:11px 16px;border-radius:30px;font-size:13px;pointer-events:none;transition:.2s;white-space:nowrap;z-index:10}.toast.show{opacity:1;transform:translate(-50%,0)}.modalback{position:fixed;inset:0;background:#0007;z-index:8;display:flex;align-items:end;justify-content:center}.sheet{width:min(100%,680px);background:var(--bg);border-radius:25px 25px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom));max-height:88dvh;overflow:auto;animation:up .22s ease}@keyframes up{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}.sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.sheethead h2{margin:0;font-size:20px}.x{border:0;background:var(--surface2);width:34px;height:34px;border-radius:50%;font-size:19px}
+</style></head>
+<body><main id="app">
+<header><div class="brand">netsukiyou</div><button class="round" onclick="openProfile()" aria-label="Профиль"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.4 3-5 7-5s6.3 1.6 7 5"/></svg></button></header>
+<div id="view"></div></main>
+<nav><div class="navinner" id="nav"></div></nav><div class="toast" id="toast"></div><div id="modal"></div>
 <script>
-(()=>{
-const canvas=document.getElementById('renderCanvas');
-const engine=new BABYLON.Engine(canvas,true,{antialias:true,stencil:true,preserveDrawingBuffer:false, adaptToDeviceRatio:true});
-const scene=new BABYLON.Scene(engine);
-scene.clearColor=new BABYLON.Color4(.48,.59,.69,1);
-scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogDensity=.0036;scene.fogColor=new BABYLON.Color3(.57,.66,.73);
-scene.imageProcessingConfiguration.toneMappingEnabled=true;
-scene.imageProcessingConfiguration.toneMappingType=BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;
-scene.imageProcessingConfiguration.exposure=1.12;scene.imageProcessingConfiguration.contrast=1.22;
-scene.environmentTexture= BABYLON.CubeTexture.CreateFromPrefilteredData("https://playground.babylonjs.com/textures/environment.env",scene);
-scene.environmentIntensity=.55;
-
-const camera=new BABYLON.FollowCamera('chase camera',new BABYLON.Vector3(0,5,-11),scene);
-camera.radius=10.8;camera.heightOffset=3.4;camera.rotationOffset=180;camera.cameraAcceleration=.045;camera.maxCameraSpeed=18;camera.fov=.82;scene.activeCamera=camera;
-const hemi=new BABYLON.HemisphericLight('overcast sky',new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.82;hemi.groundColor=new BABYLON.Color3(.28,.34,.4);
-const sun=new BABYLON.DirectionalLight('winter sun',new BABYLON.Vector3(-.42,-1,.32),scene);sun.position=new BABYLON.Vector3(70,95,-60);sun.intensity=2.0;
-const shadows=new BABYLON.ShadowGenerator(2048,sun);shadows.usePercentageCloserFiltering=true;shadows.filteringQuality=BABYLON.ShadowGenerator.QUALITY_HIGH;shadows.bias=.00035;shadows.normalBias=.025;shadows.setDarkness(.32);
-
-const pipeline=new BABYLON.DefaultRenderingPipeline('cinematic pipeline',true,scene,[camera]);
-pipeline.fxaaEnabled=true;pipeline.samples=2;pipeline.bloomEnabled=true;pipeline.bloomThreshold=.82;pipeline.bloomWeight=.18;pipeline.bloomKernel=64;
-pipeline.imageProcessingEnabled=true;pipeline.imageProcessing.toneMappingEnabled=true;pipeline.imageProcessing.exposure=1.08;pipeline.imageProcessing.contrast=1.18;
-try{const ssao=new BABYLON.SSAO2RenderingPipeline('winter ssao',scene,{ ssaoRatio:.5, blurRatio:.5 });ssao.radius=2.2;ssao.totalStrength=1.15;ssao.expensiveBlur=true;scene.postProcessRenderPipelineManager.attachCamerasToRenderPipeline('winter ssao',camera);}catch(e){}
-
-function pbr(name,color,metal=0,rough=.7){let m=new BABYLON.PBRMaterial(name,scene);m.albedoColor=color;m.metallic=metal;m.roughness=rough;return m}
-const snowMat=pbr('packed cold snow',new BABYLON.Color3(.72,.79,.84),0,.88);
-const roadMat=pbr('wet dark asphalt',new BABYLON.Color3(.105,.135,.16),.08,.27);
-const sidewalkMat=pbr('snowy concrete',new BABYLON.Color3(.42,.49,.54),0,.82);
-const concrete=pbr('concrete facades',new BABYLON.Color3(.43,.48,.52),0,.9);
-const dark=pbr('dark metal',new BABYLON.Color3(.045,.06,.075),.72,.32);
-const glass=pbr('blue tinted glass',new BABYLON.Color3(.035,.075,.105),.55,.12);glass.alpha=.86;
-const windowLit=pbr('warm window',new BABYLON.Color3(.8,.68,.45),.1,.35);windowLit.emissiveColor=new BABYLON.Color3(.18,.12,.055);
-const lineMat=pbr('road paint',new BABYLON.Color3(.78,.82,.82),0,.55);
-const snowLine=pbr('snowbanks',new BABYLON.Color3(.86,.9,.93),0,.95);
-const tireMat=pbr('tire rubber',new BABYLON.Color3(.018,.022,.026),0,.96);
-const rimMat=pbr('machined alloy',new BABYLON.Color3(.48,.53,.58),.88,.24);
-const bodyMat=pbr('Ford graphite metallic',new BABYLON.Color3(.24,.275,.31),.82,.24);
-bodyMat.clearCoat.isEnabled=true;bodyMat.clearCoat.intensity=.9;bodyMat.clearCoat.roughness=.19;
-const trimMat=pbr('black trim',new BABYLON.Color3(.018,.023,.028),.18,.5);
-const headMat=pbr('LED headlight',new BABYLON.Color3(.8,.88,1),.2,.16);headMat.emissiveColor=new BABYLON.Color3(.8,.87,1);
-const tailMat=pbr('red tail light',new BABYLON.Color3(.5,.015,.012),.15,.22);tailMat.emissiveColor=new BABYLON.Color3(.8,.018,.01);
-
-function box(n,x,y,z,w,h,d,mat,parent=null){let m=BABYLON.MeshBuilder.CreateBox(n,{width:w,height:h,depth:d},scene);m.position.set(x,y,z);m.material=mat;if(parent)m.parent=parent;return m}
-function cyl(n,diam,height,x,y,z,mat,parent=null,rotZ=0){let m=BABYLON.MeshBuilder.CreateCylinder(n,{diameter:diam,height,tessellation:32},scene);m.position.set(x,y,z);m.rotation.z=rotZ;m.material=mat;if(parent)m.parent=parent;return m}
-function sphere(n,diam,x,y,z,mat){let m=BABYLON.MeshBuilder.CreateSphere(n,{diameter:diam,segments:12},scene);m.position.set(x,y,z);m.material=mat;return m}
-const ground=BABYLON.MeshBuilder.CreateGround('snow covered ground',{width:520,height:520,subdivisions:4},scene);ground.material=snowMat;ground.receiveShadows=true;
-
-// Long city grid, intersections, pavements, parking bays
-for(let k=-2;k<=2;k++){
- const z=k*74;
- box('east west street',0,.015,z,330,.09,15,roadMat);
- box('north sidewalk',0,.08,z+10,330,.18,5,sidewalkMat);box('south sidewalk',0,.08,z-10,330,.18,5,sidewalkMat);
- for(let x=-155;x<160;x+=9)box('broken lane marking',x,.075,z,.1,.018,4,lineMat);
- for(let x=-150;x<155;x+=3.2){box('crosswalk stripe',x,.078,z+5.9,1.8,.025,.42,lineMat);box('crosswalk stripe',x,.078,z-5.9,1.8,.025,.42,lineMat)}
+const icons={home:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',chart:'<path d="M4 19V5M4 19h17M8 15l4-4 3 2 5-7"/>',user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.4 3-5 7-5s6.3 1.6 7 5"/>',plus:'<path d="M12 5v14M5 12h14"/>',dumbbell:'<path d="M6 9v6M3 10v4M18 9v6M21 10v4M6 12h12"/>',activity:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',music:'<path d="M9 18V5l12-2v13M9 8l12-2"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',check:'<path d="m5 12 4 4L19 6"/>'};
+const svg=(name)=>`<svg viewBox="0 0 24 24" aria-hidden="true">${icons[name]||icons.activity}</svg>`;
+const defaults=[{id:'mass',name:'Набор массы',desc:'Тренировки и питание',icon:'dumbbell',days:90,created:Date.now()-17*864e5,slots:['Выполнено'],done:{}},{id:'posture',name:'Осанка',desc:'Следить за положением тела',icon:'activity',days:60,created:Date.now()-11*864e5,slots:['Утро','День','Вечер'],done:{}},{id:'music',name:'Работа над треками',desc:'Музыка и продакшн',icon:'music',days:30,created:Date.now()-7*864e5,slots:['Выполнено'],done:{}}];
+let data;try{data=JSON.parse(localStorage.getItem('netsukiyou_v1'))||{activities:defaults,theme:'auto'}}catch(e){data={activities:defaults,theme:'auto'}};
+let page='home',selected=null,editing=null;
+function save(){localStorage.setItem('netsukiyou_v1',JSON.stringify(data))}
+function dateKey(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function daysBetween(a,b){return Math.max(1,Math.floor((b-a)/864e5)+1)}
+function isDark(){if(data.theme==='dark')return true;if(data.theme==='light')return false;return matchMedia('(prefers-color-scheme: dark)').matches}
+function applyTheme(){document.documentElement.dataset.theme=isDark()?'dark':'light';document.querySelector('meta[name=theme-color]').content=isDark()?'#101012':'#f5f5f7'}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1500)}
+function h(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function totalSlots(a){return a.slots.length}
+function todayCount(a){return a.slots.filter(s=>(a.done[dateKey()]||[]).includes(s)).length}
+function renderNav(){let items=[['home','Главная'],['history','История'],['stats','Статистика'],['profile','Профиль']];document.getElementById('nav').innerHTML=items.map(([id,n])=>`<button class="tab ${page===id?'active':''}" onclick="go('${id}')">${svg(id==='history'?'calendar':id==='stats'?'chart':id==='profile'?'user':'home')}<span>${n}</span></button>`).join('')}
+function render(){applyTheme();renderNav();let v=document.getElementById('view');v.className='page';if(page==='home')home(v);else if(page==='history')history(v);else if(page==='stats')stats(v);else if(page==='profile')profile(v);else if(page==='detail')detail(v);else if(page==='form')form(v)}
+function go(p){page=p;selected=null;render()}
+function home(v){let acts=data.activities,all=acts.reduce((n,a)=>n+totalSlots(a),0),done=acts.reduce((n,a)=>n+todayCount(a),0),pct=all?Math.round(done/all*100):0;
+v.innerHTML=`<div><div class="eyebrow">ПОНЕДЕЛЬНИК, ${new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long'}).toUpperCase()}</div><h1>Твой прогресс.</h1><div class="sub">Маленькие действия. Большие изменения.</div></div><div class="overview"><div class="ovtop"><span class="eyebrow">СЕГОДНЯ</span><span class="sub">${done} из ${all} отметок</span></div><div class="bigstat">${pct}% <span style="font-size:14px;font-weight:500;color:var(--muted)">выполнено</span></div><div class="progress"><i style="width:${pct}%"></i></div><div class="ovfoot"><span>${acts.length} активностей</span><span>${pct===100&&all?'Все выполнено':'Продолжай в своём темпе'}</span></div></div><div class="sectionhead"><h2>Мои активности</h2><button class="smallbtn" onclick="newActivity()">＋ Добавить</button></div>${acts.length?acts.map(a=>activityCard(a)).join(''):'<div class="empty">Пока здесь пусто.<br>Создай первую активность и начни отслеживать прогресс.</div>'}<button class="primary" style="margin-top:8px" onclick="newActivity()">＋ Новая активность</button>`;
 }
-for(let k=-2;k<=2;k++){
- const x=k*74;
- box('north south street',x,.02,0,15,.1,330,roadMat);
- box('west pavement',x-10,.08,0,5,.18,330,sidewalkMat);box('east pavement',x+10,.08,0,5,.18,330,sidewalkMat);
- for(let z=-155;z<160;z+=9)box('lane marking',x,.078,z,4,.02,.1,lineMat);
-}
-// city buildings with varied footprints, balconies, windows, roofs
-const facadeColors=[new BABYLON.Color3(.37,.43,.48),new BABYLON.Color3(.53,.55,.55),new BABYLON.Color3(.42,.47,.5),new BABYLON.Color3(.61,.59,.54),new BABYLON.Color3(.32,.39,.45)];
-const facades=facadeColors.map((c,i)=>pbr('facade '+i,c,0,.92));
-let seed=72;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
-for(let gx=-2;gx<=2;gx++)for(let gz=-2;gz<=2;gz++){
- if(Math.abs(gx)<=0&&Math.abs(gz)<=0)continue;
- for(let side of [-1,1])for(let row=0;row<2;row++){
-  let x=gx*74+side*(24+row*17),z=gz*74+(rand()-.5)*35;
-  let w=12+rand()*12,d=12+rand()*13,h=13+rand()*32;
-  let b=box('city building',x,h/2,z,w,h,d,facades[Math.floor(rand()*facades.length)]);b.receiveShadows=true;
-  let roof=box('snow on rooftop',x,h+.12,z,w+.18,.22,d+.18,snowLine);roof.receiveShadows=true;
-  for(let floor=2.6;floor<h-1;floor+=3.2){
-   for(let wx=-w/2+1.6;wx<w/2-1;wx+=3.2){
-    let win=box('apartment window',x+wx,floor,z-d/2-.035,1.15,1.65,.07,rand()>.76?windowLit:glass);
-    if(rand()>.55)box('window sill',x+wx,floor-.9,z-d/2-.13,1.35,.12,.24,sidewalkMat);
-   }
-  }
-  if(rand()>.45){for(let bx=-w/2+2;bx<w/2-1;bx+=3.2){let balcony=box('balcony slab',x+bx,5.1,z-d/2-.55,2.4,.13,.9,sidewalkMat);box('balcony rail',x+bx,5.65,z-d/2-.92,2.4,.75,.07,dark)}}
- }
-}
-// trees: dark trunks and layered snowy crowns
-const trunkMat=pbr('tree bark',new BABYLON.Color3(.16,.12,.09),0,.98),pineMat=pbr('pine needles',new BABYLON.Color3(.075,.16,.17),0,.95);
-for(let x=-150;x<=150;x+=18)for(let z=-150;z<=150;z+=25){if(Math.abs(x%74)<17||Math.abs(z%74)<17)continue;let h=3+rand()*2;cyl('tree trunk',.28,h,x,h/2,z,trunkMat);for(let j=0;j<3;j++){let crown=BABYLON.MeshBuilder.CreateCylinder('snowy pine crown',{diameterTop:0,diameterBottom:3.3-j*.65,height:2.6,tessellation:8},scene);crown.position.set(x,h+1+j*1.35,z);crown.material=j===2?snowLine:pineMat;shadows.addShadowCaster(crown)}}
-// street lamps with light pools
-const lampMat=pbr('lamp housing',new BABYLON.Color3(.08,.1,.12),.8,.3),lampGlow=pbr('lamp glass',new BABYLON.Color3(1,.8,.55),0,.2);lampGlow.emissiveColor=new BABYLON.Color3(1,.62,.28);
-for(let x=-148;x<=148;x+=37)for(let z=-148;z<=148;z+=37){for(let side of [-1,1]){let lx=x+side*11;cyl('lamp post',.13,6.3,lx,3.15,z,lampMat);box('lamp arm',lx-side*.42,6.2,z,.9,.1,.12,lampMat);sphere('lamp bulb',.28,lx-side*.85,6.05,z,lampGlow)}}
-
-// Vehicle: shaped silhouette and details for Focus III hatchback
-const car=new BABYLON.TransformNode('Ford Focus III Hatchback graphite',scene);car.position.set(0,.15,-18);camera.lockedTarget=car;
-function cbox(n,w,h,d,x,y,z,mat){let m=box(n,x,y,z,w,h,d,mat,car);shadows.addShadowCaster(m);return m}
-function ccyl(n,diam,height,x,y,z,mat,rz=0){let m=cyl(n,diam,height,x,y,z,mat,car,rz);shadows.addShadowCaster(m);return m}
-cbox('lower chassis',1.83,.34,4.18,0,.67,0,trimMat);
-cbox('sculpted body',2.02,.58,4.35,0,.91,0,bodyMat);
-cbox('front hood',1.94,.17,1.27,0,1.22,1.43,bodyMat);
-cbox('front bumper',1.96,.28,.2,0,.73,2.19,bodyMat);cbox('rear bumper',1.96,.25,.2,0,.72,-2.2,trimMat);
-cbox('roof',1.67,.16,1.85,0,1.72,-.28,bodyMat);
-cbox('front windscreen',1.7,.67,.075,0,1.43,.77,glass).rotation.x=-.48;
-cbox('rear windscreen',1.65,.59,.075,0,1.4,-1.34,glass).rotation.x=.55;
-for(let side of [-1,1]){
- cbox('side window front',.055,.59,1.03,side*.87,1.43,.28,glass);
- cbox('side window rear',.055,.55,.83,side*.87,1.42,-.75,glass);
- cbox('window pillar',.08,.72,.1,side*.87,1.48,-.22,trimMat);
- cbox('door beltline',.055,.12,2.1,side*1.015,1.18,-.05,bodyMat);
- cbox('side mirror',.24,.16,.27,side*1.08,1.48,.63,bodyMat);
- cbox('mirror glass',.025,.1,.19,side*1.205,1.49,.63,glass);
- cbox('front LED lamp',.48,.19,.09,side*.65,1.03,2.19,headMat);
- cbox('rear lamp',.4,.38,.1,side*.75,1.12,-2.19,tailMat);
- cbox('fog lamp',.2,.12,.07,side*.72,.76,2.28,headMat);
- cbox('door handle',.18,.055,.04,side*1.035,1.12,-.1,dark);
- // wheel + rim + spokes
- for(let z of [-1.42,1.38]){
-  let wheel=ccyl('winter tire',.78,.27,side*.91,.53,z,tireMat,Math.PI/2);
-  let rim=ccyl('alloy wheel',.52,.285,side*1.055,.53,z,rimMat,Math.PI/2);
-  for(let a=0;a<10;a++){let angle=a*Math.PI/5;let sp=cbox('alloy spoke',.065,.36,.045,side*1.21,.53+Math.cos(angle)*.0,z+Math.sin(angle)*.17,rimMat);sp.rotation.x=angle}
-  ccyl('wheel hub',.14,.3,side*1.22,.53,z,rimMat,Math.PI/2);
- }
-}
-cbox('front grille',1.02,.22,.055,0,.91,2.22,dark);
-cbox('upper grille',.8,.09,.06,0,1.1,2.23,trimMat);
-cbox('rear hatch glass',1.35,.46,.045,0,1.42,-2.2,glass);
-cbox('rear spoiler',1.55,.1,.4,0,1.91,-1.75,trimMat);
-cbox('front number plate',.48,.12,.025,0,.78,2.31,lineMat);
-cbox('rear number plate',.48,.12,.025,0,.8,-2.31,lineMat);
-cbox('exhaust',.08,.08,.28,.65,.52,-2.22,rimMat);
-cbox('roof antenna',.05,.14,.08,0,1.85,-.95,trimMat);
-
-// road-side parked vehicles, snow caps
-const parkedColors=[pbr('parked blue',new BABYLON.Color3(.12,.22,.3),.65,.28),pbr('parked white',new BABYLON.Color3(.72,.76,.78),.65,.24),pbr('parked black',new BABYLON.Color3(.035,.045,.055),.7,.25)];
-for(let i=0;i<34;i++){let z=-145+i*8.6;let side=i%2?1:-1;let x=side*(13.3+((i%3)*.1));let pm=parkedColors[i%3];let root=new BABYLON.TransformNode('parked car',scene);root.position.set(x,.12,z);root.rotation.y=side===1?Math.PI:0;let a=box('parked vehicle body',0,.9,0,1.8,.65,4,pm,root);box('parked vehicle cabin',0,1.35,-.1,1.55,.65,2.1,glass,root);for(let xx of [-.85,.85])for(let zz of [-1.3,1.3])cyl('parked wheel',.62,.2,xx,.48,zz,tireMat,root,Math.PI/2);box('snow on parked roof',0,1.7,-.1,1.6,.08,2.15,snowLine,root);shadows.addShadowCaster(a)}
-
-// subtle tire tracks, roadside snow mounds
-for(let z=-160;z<160;z+=5){box('snow ridge',-18,.17,z,1.4,.28,3.5,snowLine);box('snow ridge',18,.17,z,1.4,.28,3.5,snowLine)}
-// Snow particles, camera-centered emitter
-const ps=new BABYLON.ParticleSystem('wind driven snow',2400,scene);ps.particleTexture=new BABYLON.Texture('https://playground.babylonjs.com/textures/flare.png',scene);ps.emitter=new BABYLON.Vector3(0,16,0);ps.minEmitBox=new BABYLON.Vector3(-55,0,-55);ps.maxEmitBox=new BABYLON.Vector3(55,0,55);ps.color1=new BABYLON.Color4(.95,.98,1,.75);ps.color2=new BABYLON.Color4(.7,.82,.92,.4);ps.minSize=.018;ps.maxSize=.065;ps.minLifeTime=4;ps.maxLifeTime=8;ps.emitRate=340;ps.direction1=new BABYLON.Vector3(-.8,-2,-.8);ps.direction2=new BABYLON.Vector3(.8,-3,.8);ps.gravity=new BABYLON.Vector3(0,-.4,0);ps.start();
-
-// controls and arcade handling
-const keys={};window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault()});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-document.querySelectorAll('.ctrl').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
-let speed=0,steer=0,heading=0;
-engine.runRenderLoop(()=>{
- const dt=Math.min(engine.getDeltaTime()/1000,.04);
- const gas=keys.w||keys.arrowup||keys.gas,brake=keys.s||keys.arrowdown||keys.brake,left=keys.a||keys.arrowleft||keys.left,right=keys.d||keys.arrowright||keys.right;
- if(gas)speed+=8.2*dt;else speed*=Math.pow(.992,dt*60);
- if(brake)speed-=13*dt;
- if(keys[' '])speed*=Math.pow(.94,dt*60);
- speed=Math.max(-5,Math.min(34,speed));
- const target=(left?1:0)-(right?1:0);steer+=(target-steer)*Math.min(1,dt*5);
- const grip=Math.max(.22,1-Math.abs(speed)/55);
- heading+=steer*speed*.010*dt*grip;
- car.rotation.y=heading;
- car.position.x+=Math.sin(heading)*speed*dt;
- car.position.z+=Math.cos(heading)*speed*dt;
- car.position.x=Math.max(-158,Math.min(158,car.position.x));car.position.z=Math.max(-158,Math.min(158,car.position.z));
- camera.radius=10.8+Math.abs(speed)*.045;camera.heightOffset=3.35+Math.min(Math.abs(speed)*.012,.35);
- ps.emitter=car.position.add(new BABYLON.Vector3(0,15,0));
- document.getElementById('speedNum').textContent=Math.round(Math.abs(speed)*3.6);
- document.getElementById('gear').textContent=speed<-.2?'R · REVERSE':'D · WINTER DRIVE';
- scene.render();
-});
-window.addEventListener('resize',()=>engine.resize());
-setTimeout(()=>{let l=document.getElementById('loading');l.style.opacity='0';setTimeout(()=>l.remove(),600)},1600);
-})();
-</script>
-</body></html>
+function activityCard(a){let count=todayCount(a),p=Math.round(count/a.slots.length*100),elapsed=daysBetween(a.created,Date.now()),target=Math.min(100,Math.round(elapsed/a.days*100));return `<div class="activity"><div class="actrow"><div class="glyph">${svg(a.icon)}</div><div class="actmain" onclick="openDetail('${a.id}')"><div class="actname">${h(a.name)}</div><div class="actmeta">${elapsed} день · цель ${a.days} дней</div></div><button class="check ${p===100?'done':''}" onclick="quickCheck('${a.id}')" aria-label="Отметить">${p===100?svg('check'):'＋'}</button></div><div class="actbottom"><div class="mini-progress"><i style="width:${target}%"></i></div><span>${count}/${a.slots.length} сегодня</span></div></div>`}
+function quickCheck(id){let a=data.activities.find(x=>x.id===id);if(!a)return;let d=dateKey(),arr=a.done[d]||[];let next=a.slots.find(s=>!arr.includes(s));if(!next){a.done[d]=[];toast('Отметки за сегодня сброшены')}else{a.done[d]=[...arr,next];toast(`${next} — отмечено`)}save();render()}
+function openDetail(id){selected=id;page='detail';render()}
+function detail(v){let a=data.activities.find(x=>x.id===selected);if(!a){go('home');return}let elapsed=daysBetween(a.created,Date.now()),completed=Object.values(a.done).reduce((n,x)=>n+x.length,0),pct=Math.min(100,Math.round(elapsed/a.days*100));v.innerHTML=`<button class="back" onclick="go('home')">‹ Назад</button><div class="actrow"><div class="glyph" style="width:54px;height:54px">${svg(a.icon)}</div><div><h1 style="font-size:28px;margin:0">${h(a.name)}</h1><div class="sub">${h(a.desc||'Личная активность')}</div></div></div><div class="overview"><div class="eyebrow">ТВОЙ ПУТЬ</div><div class="bigstat">${elapsed} <span style="font-size:14px;color:var(--muted);font-weight:500">дней</span></div><div class="progress"><i style="width:${pct}%"></i></div><div class="ovfoot"><span>Начало: ${new Date(a.created).toLocaleDateString('ru-RU')}</span><span>Цель: ${a.days} дней</span></div></div><div class="sectionhead"><h2>Сегодня</h2><span class="sub">${todayCount(a)}/${a.slots.length}</span></div>${a.slots.map(s=>`<div class="listrow"><span>${h(s)}</span><button class="check ${(a.done[dateKey()]||[]).includes(s)?'done':''}" onclick="toggleSlot('${a.id}','${h(s)}')">${(a.done[dateKey()]||[]).includes(s)?svg('check'):'＋'}</button></div>`).join('')}<div class="sectionhead"><h2>Общая статистика</h2></div><div class="statsgrid"><div class="statbox"><strong>${completed}</strong><span>Всего отметок</span></div><div class="statbox"><strong>${Object.keys(a.done).length}</strong><span>Активных дней</span></div></div><div class="sectionhead"><h2>Настройки активности</h2></div><button class="secondary" style="width:100%;margin-bottom:9px" onclick="editActivity('${a.id}')">Изменить активность</button><button class="secondary" style="width:100%;color:#d45b5b" onclick="deleteActivity('${a.id}')">Удалить активность</button>`}
+function toggleSlot(id,s){let a=data.activities.find(x=>x.id===id),d=dateKey(),arr=a.done[d]||[];a.done[d]=arr.includes(s)?arr.filter(x=>x!==s):[...arr,s];save();render()}
+function newActivity(){editing=null;page='form';render()}
+function editActivity(id){editing=id;page='form';render()}
+function form(v){let a=editing?data.activities.find(x=>x.id===editing):null;let slots=a?.slots||['Выполнено'];v.innerHTML=`<button class="back" onclick="${a?`openDetail('${a.id}')`:'go(\\'home\\')'}">‹ Назад</button><h1>${a?'Изменить':'Новая'} активность</h1><div class="sub">Настрой её под себя. Всё можно изменить позже.</div><div class="field"><label>Название</label><input id="f-name" maxlength="40" placeholder="Например, осанка" value="${h(a?.name||'')}"></div><div class="field"><label>Описание <span class="muted">(необязательно)</span></label><input id="f-desc" maxlength="70" placeholder="Коротко о цели" value="${h(a?.desc||'')}"></div><div class="field"><label>Категория и значок</label><div class="chips" id="f-icons">${[['dumbbell','Спорт'],['activity','Здоровье'],['music','Музыка'],['user','Личное']].map(([ic,n])=>`<button class="chip ${(a?.icon||'activity')===ic?'selected':''}" data-icon="${ic}" onclick="pickIcon('${ic}')">${svg(ic)} ${n}</button>`).join('')}</div></div><div class="field"><label>Срок цели</label><div class="chips">${[7,21,30,60,90,180,365].map(n=>`<button class="chip ${(a?.days||30)===n?'selected':''}" data-days="${n}" onclick="pickDays(${n})">${n} дней</button>`).join('')}</div><input id="f-days" type="number" min="1" max="3650" style="margin-top:8px" value="${a?.days||30}" aria-label="Свой срок в днях"></div><div class="field"><label>Что отмечать</label><div id="slot-list">${slots.map((s,i)=>`<div style="display:flex;gap:7px;margin:7px 0"><input class="slotinput" value="${h(s)}" maxlength="24" style="flex:1;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;padding:11px"><button class="secondary" onclick="this.parentElement.remove()">−</button></div>`).join('')}</div><button class="secondary" onclick="addSlot()">＋ Добавить отметку</button></div><button class="primary" onclick="saveActivity()">${a?'Сохранить изменения':'Создать активность'}</button>`;window.formIcon=a?.icon||'activity'}
+function pickIcon(ic){window.formIcon=ic;document.querySelectorAll('[data-icon]').forEach(x=>x.classList.toggle('selected',x.dataset.icon===ic))}
+function pickDays(n){document.getElementById('f-days').value=n;document.querySelectorAll('[data-days]').forEach(x=>x.classList.toggle('selected',Number(x.dataset.days)===n))}
+function addSlot(){let el=document.getElementById('slot-list'),d=document.createElement('div');d.style='display:flex;gap:7px;margin:7px 0';d.innerHTML='<input class="slotinput" maxlength="24" placeholder="Например, после обеда" style="flex:1;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;padding:11px"><button class="secondary" onclick="this.parentElement.remove()">−</button>';el.append(d)}
+function saveActivity(){let name=document.getElementById('f-name').value.trim(),desc=document.getElementById('f-desc').value.trim(),days=Math.max(1,Math.min(3650,Number(document.getElementById('f-days').value)||30)),slots=[...document.querySelectorAll('.slotinput')].map(x=>x.value.trim()).filter(Boolean);if(!name){toast('Добавь название');return}if(!slots.length){toast('Добавь хотя бы одну отметку');return}if(new Set(slots).size!==slots.length){toast('Названия отметок должны отличаться');return}if(editing){let a=data.activities.find(x=>x.id===editing);Object.assign(a,{name,desc,days,slots,icon:window.formIcon})}else data.activities.push({id:'a'+Date.now(),name,desc,days,slots,icon:window.formIcon,created:Date.now(),done:{}});save();page=editing?'detail':'home';selected=editing;toast('Сохранено');render()}
+function deleteActivity(id){if(!confirm('Удалить активность и её историю?'))return;data.activities=data.activities.filter(a=>a.id!==id);save();go('home')}
+function history(v){let d=new Date(),labels=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];v.innerHTML=`<div class="eyebrow">ТВОЯ ДИСЦИПЛИНА</div><h1>История.</h1><div class="sub">Отмечай путь, а не только результат.</div><div class="sectionhead"><h2>${d.toLocaleDateString('ru-RU',{month:'long',year:'numeric'})}</h2></div><div class="calendar">${labels.map(x=>`<div class="day" style="background:transparent">${x}</div>`).join('')}${Array.from({length:31},(_,i)=>{let date=new Date(d.getFullYear(),d.getMonth(),i+1),key=dateKey(date),hit=data.activities.some(a=>(a.done[key]||[]).length);return `<div class="day ${hit?'hit':''}">${i+1}</div>`}).join('')}</div><div class="sectionhead"><h2>Активности</h2></div>${data.activities.map(a=>`<div class="listrow"><span>${h(a.name)}</span><span class="muted">${Object.keys(a.done).length} дней</span></div>`).join('')||'<div class="empty">История появится после первых отметок.</div>'}`}
+function stats(v){let total=data.activities.reduce((n,a)=>n+Object.values(a.done).reduce((x,y)=>x+y.length,0),0),days=new Set(data.activities.flatMap(a=>Object.keys(a.done).filter(k=>a.done[k].length))).size;v.innerHTML=`<div class="eyebrow">ОБЩАЯ КАРТИНА</div><h1>Статистика.</h1><div class="sub">Твой прогресс в цифрах.</div><div class="statsgrid" style="margin-top:22px"><div class="statbox"><strong>${data.activities.length}</strong><span>Активных целей</span></div><div class="statbox"><strong>${days}</strong><span>Дней с отметками</span></div><div class="statbox"><strong>${total}</strong><span>Всего отметок</span></div><div class="statbox"><strong>${data.activities.reduce((n,a)=>n+daysBetween(a.created,Date.now()),0)}</strong><span>Дней в работе суммарно</span></div></div><div class="sectionhead"><h2>По направлениям</h2></div>${data.activities.map(a=>{let c=Object.values(a.done).reduce((n,x)=>n+x.length,0);return `<div class="listrow"><div><b>${h(a.name)}</b><div class="actmeta">${daysBetween(a.created,Date.now())} дней в процессе</div></div><b>${c}</b></div>`}).join('')||'<div class="empty">Добавь активность, чтобы появилась статистика.</div>'}`}
+function profile(v){v.innerHTML=`<div class="eyebrow">НАСТРОЙКИ</div><h1>Профиль.</h1><div class="sub">Твоё пространство netsukiyou.</div><div class="sectionhead"><h2>Внешний вид</h2></div><div class="activity">${[['auto','Как в системе'],['light','Светлая'],['dark','Тёмная']].map(([k,n])=>`<div class="listrow"><span>${n}</span><button class="check ${data.theme===k?'done':''}" onclick="setTheme('${k}')">${data.theme===k?svg('check'):''}</button></div>`).join('')}</div><div class="sectionhead"><h2>Данные</h2></div><div class="activity"><div class="listrow"><span>Активностей</span><b>${data.activities.length}</b></div><div class="listrow"><span>Хранение</span><span class="muted">На этом устройстве</span></div><button class="secondary" style="width:100%;margin-top:12px" onclick="exportData()">Экспортировать данные</button></div><div class="sub" style="text-align:center;margin-top:24px">netsukiyou · personal progress system</div>`}
+function setTheme(t){data.theme=t;save();render();toast('Тема обновлена')}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='netsukiyou-data.json';a.click();URL.revokeObjectURL(a.href);toast('Экспорт готов')}
+function openProfile(){go('profile')}
+if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();try{Telegram.WebApp.setHeaderColor('secondary_bg_color');Telegram.WebApp.setBackgroundColor('bg_color')}catch(e){}}
+if(window.matchMedia){matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(data.theme==='auto')applyTheme()})}
+render();
+</script></body></html>
